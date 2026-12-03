@@ -66,7 +66,7 @@ lemma corner_mem_latticeCorners {d : ι × Bool × Bool} (h : OnLattice R ((T d.
 
 /-- **Wagon's bipartite graph** on `S ∪ T`. The edge `(i, b)` joins the corner `b` of the tile
 `T i` to the tile, when that corner is on the lattice. -/
-def bipartiteGraph (R : Rectangle) (T : ι → Rectangle) :
+noncomputable def bipartiteGraph (R : Rectangle) (T : ι → Rectangle) :
     Graph ((ℝ × ℝ) ⊕ ι) (ι × Bool × Bool) where
   vertexSet := Sum.inl '' ↑(latticeCorners R T) ∪ Set.range Sum.inr
   IsLink d x y := OnLattice R ((T d.1).corner d.2) ∧

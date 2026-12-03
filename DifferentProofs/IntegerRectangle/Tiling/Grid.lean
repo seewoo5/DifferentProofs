@@ -180,7 +180,7 @@ lemma nth_gridY_last (hT : IsTiling R T) :
 /-! ### Each open grid cell lies inside a unique tile -/
 
 /-- The open cell of the grid with lower-left index `(j, k)`. -/
-def openCell (R : Rectangle) (T : ι → Rectangle) (j k : ℕ) : Set (ℝ × ℝ) :=
+noncomputable def openCell (R : Rectangle) (T : ι → Rectangle) (j k : ℕ) : Set (ℝ × ℝ) :=
   Ioo (nth (gridX R T) j) (nth (gridX R T) (j + 1)) ×ˢ
     Ioo (nth (gridY R T) k) (nth (gridY R T) (k + 1))
 

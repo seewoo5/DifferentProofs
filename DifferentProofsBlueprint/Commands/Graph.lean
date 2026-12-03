@@ -71,7 +71,9 @@ private def mkGraphPart (stx : Syntax) (endPos : String.Pos.Raw)
     (previewPlacement : Informal.HoverRender.PreviewPlacement := .docked) :
     PartElabM FinishedPart := do
   let titlePreview := "Dependency Graph"
-  let titleInlines ← `(inline | "Dependency Graph")
+  let titleText ← Lean.Doc.mkVersoTextFromRef "Dependency Graph"
+  let titleInlines : Lean.Doc.VersoInline ←
+    `(Lean.Doc.Parser.Inline.text| $titleText:versoText)
   let expandedTitle ← #[titleInlines].mapM (elabInline ·)
   let metadata : Option (TSyntax `term) := some (← `(term| { number := false }))
   -- The project graph, built exactly as `blueprint_render_model%` builds it, but recolored here
@@ -87,9 +89,13 @@ private def mkGraphPart (stx : Syntax) (endPos : String.Pos.Raw)
   pure <| FinishedPart.mk stx stx expandedTitle titlePreview metadata #[block] #[] endPos
 
 open Verso Doc Elab Syntax PartElabM in
-@[part_command Lean.Doc.Syntax.command]
+@[part_command Lean.Doc.Parser.Block.command]
 public meta def depGraphWithProofColors : PartCommand
-  | stx@`(block|command{blueprint_graph $args*}) => do
+  | .command v => do
+    if v.name.getId != `blueprint_graph then
+      Lean.Elab.throwUnsupportedSyntax
+    let stx := v.stx.raw
+    let args := v.args
     let cfg ← Verso.ArgParse.parseThe Informal.Commands.BlueprintGraphConfig (← parseArgs args)
     let options ← Informal.Commands.parseGraphOptions cfg
     let previewMode ← Informal.Commands.parseGraphPreviewMode cfg
