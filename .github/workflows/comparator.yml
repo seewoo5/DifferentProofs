@@ -18,6 +18,8 @@ jobs:
       # Comparator's toolchain must match this project's, because the two share
       # a Lean installation and `lean4export` has to read the project's oleans.
       # This is Comparator's v4.35.0 tag; bump it together with `lean-toolchain`.
+      # Comparator has no v4.36.0 tag yet, so the build step below rebuilds it
+      # with the project's toolchain; drop that override once the tag exists.
       - name: Check out Comparator
         uses: actions/checkout@v5
         with:
@@ -47,9 +49,18 @@ jobs:
         with:
           lake-package-directory: project
 
+      # Temporary, until Comparator tags v4.36.0: build its v4.35.0 tag with the
+      # project's toolchain (an `.olean` is only readable by the exact Lean build
+      # that wrote it), and lean4export from its master, which moved to
+      # v4.36.0-rc1 after its v4.35.0 tag.
       - name: Build Comparator and lean4export
         working-directory: comparator
-        run: lake build lean4export comparator
+        run: |
+          cp ../project/lean-toolchain lean-toolchain
+          jq '(.packages[] | select(.name == "lean4export") | .rev) = "26cd00e9c7aee06dffe313226ada0edafb58a717"' \
+            lake-manifest.json > lake-manifest.json.new
+          mv lake-manifest.json.new lake-manifest.json
+          lake build lean4export comparator
 
       - name: Compare every topic against its challenge
         working-directory: project
