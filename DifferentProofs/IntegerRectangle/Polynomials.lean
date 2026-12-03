@@ -130,4 +130,4 @@ theorem IntegerRectangleTheorem_Polynomials : IntegerRectangleTheorem := by
   simpa only [finsetSum_coeff, areaPoly_coeff_two_eq_zero _ _ (hsides _), sum_const_zero,
     areaPoly_coeff_two, nonLatticeIndicator, Int.fract_eq_iff, Std.le_refl, zero_lt_one, sub_zero,
     h, exists_const, and_false, ↓reduceIte, sub_self, Int.fract_zero, mul_one, zero_ne_one] using
-    congrArg (coeff · 2) (sum_areaPoly hT)
+    congrArg (·.coeff 2) (sum_areaPoly hT)

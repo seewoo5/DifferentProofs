@@ -129,10 +129,11 @@ theorem exists_ne_reflTransGen_of_odd {x : W} (hx : Odd (Nat.card {d // lab d = 
     ((Set.finite_range lab).insert x).subset fun y hy ↦
       hy.cases_tail.imp_right fun ⟨_, _, _, _, _, _, hd⟩ ↦ ⟨_, hd⟩
   have heven : Even (Nat.card (lab ⁻¹' hfin.toFinset)) := hfin.coe_toFinset.symm ▸
-    P.even_card_of_forall_adj lab fun _ _ hy hyz ↦ hy.tail hyz
+    P.even_card_of_forall_adj lab (S := {y | Relation.ReflTransGen (P.labelGraph lab).Adj x y})
+      fun _ _ ↦ .tail
   rw [card_preimage_eq_sum_card_image_eq fun _ _ ↦ Set.toFinite _,
     ← add_sum_erase _ _ (hfin.mem_toFinset.2 .refl)] at heven
-  exact Nat.not_even_iff_odd.2 (hx.add_even (even_sum _ fun y hy ↦ Nat.not_odd_iff_even.1 <|
+  exact Nat.not_even_iff_odd.2 (hx.add_even (even_sum _ fun y hy ↦
     h y (ne_of_mem_erase hy) (hfin.mem_toFinset.1 (mem_of_mem_erase hy)))) heven
 
 end Handshake

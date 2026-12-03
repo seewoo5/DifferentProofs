@@ -4,7 +4,7 @@ namespace DifferentProofsBlueprint.ProofColor
 
 open Lean
 open Verso Doc Elab
-open Lean.Doc.Syntax
+open Lean.Doc (VersoBlock)
 
 abbrev State := Lean.NameMap String
 
@@ -62,7 +62,7 @@ private def register (label : Name) (color : String) : DocElabM Unit := do
   modifyEnv fun env => proofColorExt.addEntry env (label, color)
 
 private def expandTheoremLike (name : Name) (cfg : Informal.Config)
-    (blocks : TSyntaxArray `block) : DocElabM Term :=
+    (blocks : Array VersoBlock) : DocElabM Term :=
   if name == ``Informal.proposition then
     Informal.proposition cfg blocks
   else if name == ``Informal.lemma_ then
@@ -74,16 +74,16 @@ private def expandTheoremLike (name : Name) (cfg : Informal.Config)
   else
     Lean.Elab.throwUnsupportedSyntax
 
-@[block_expander Lean.Doc.Syntax.directive]
+@[block_expander Lean.Doc.Parser.Block.directive]
 public meta def expandProofColorDirective : BlockExpander
-  | `(block| ::: $nameStx:ident $argsStx* { $blocks:block* } ) => do
-    let name ← realizeGlobalConstNoOverloadWithInfo nameStx
-    let args ← parseArgs argsStx
+  | .directive v => do
+    let name ← realizeGlobalConstNoOverloadWithInfo v.name
+    let args ← parseArgs v.args
     let (proofColor?, args) ← extractProofColor args
     let some color := proofColor?
       | Lean.Elab.throwUnsupportedSyntax
     let cfg ← Verso.ArgParse.parseThe Informal.Config args
-    let term ← expandTheoremLike name cfg blocks
+    let term ← expandTheoremLike name cfg v.content
     register cfg.label color
     pure term
   | _ => Lean.Elab.throwUnsupportedSyntax
