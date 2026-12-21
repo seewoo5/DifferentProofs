@@ -78,7 +78,7 @@ noncomputable scoped instance : MulAction PSL(2, ℤ) (OnePoint ℝ) :=
       obtain ⟨r, hr, hz⟩ := mem_center_iff.mp hz
       have hr0 : (r : ℝ) ≠ 0 := by rintro h; simp_all
       ext x
-      cases x <;> simp [smul_infty_eq_ite, smul_some_eq_ite, ← hz, hr0, intCast_apply]
+      cases x <;> simp [smul_infty_eq_ite, smul_some_eq_ite, ← hz, hr0, Matrix.intCast_apply]
 
 /-- The matrix `!![a, b; c, d]` sends `x` to `(a x + b) / (c x + d)`, or to `∞` if the
 denominator vanishes. -/
