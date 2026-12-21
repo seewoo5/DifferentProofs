@@ -33,6 +33,11 @@ The natural-number form says that for any prime $`p` and natural number $`a`,
 one has $`a^p \equiv a \pmod p`.
 :::
 
+# Reduction to natural numbers
+%%%
+number := false
+%%%
+
 :::theorem "thm:flt-nat-impl-flt" (parent := "grp:flt") (lean := "FermatLittleTheoremNat_impl_FermatLittleTheorem")
 The natural-number statement {uses "def:flt-nat"}[] implies the integer
 statement {uses "def:flt"}[].
@@ -45,7 +50,7 @@ through the canonical map.
 :::
 
 
-First proof uses the binomial theorem.
+# Proof by the binomial theorem
 
 :::theorem "thm:flt-binomial" (parent := "grp:flt") (lean := "FermatLittleTheorem_Binomial") (proofColor := "#ddd6fe")
 For any prime $`p` and integer $`a`, one has $`a^p \equiv a \pmod p`.
@@ -57,7 +62,9 @@ $`(x + 1)^p = x^p + 1`. Applying this in `ZMod p` and inducting over natural
 representatives proves the congruence.
 :::
 
-A variant of this proof depends only on the axiom `propext`, which the statement already forces.
+# Constructive proof by the binomial theorem
+
+A variant of the proof by the binomial theorem depends only on the axiom `propext`, which the statement already forces.
 
 :::theorem "thm:flt-constructive" (parent := "grp:flt") (lean := "FermatLittleTheorem_Constructive") (proofColor := "#ddd6fe")
 For any prime $`p` and integer $`a`, one has $`a^p \equiv a \pmod p`.
@@ -73,7 +80,9 @@ $`c (p \bmod k)`. Hence $`(a + 1)^p \equiv a^p + 1 \pmod p`, so the theorem hold
 only if it holds for $`a`, and induction in both directions from $`a = 0` finishes the proof.
 :::
 
-Second proof uses Lagrange's theorem on groups, applied to the multiplicative group of units in $`\mathbb{Z}/p\mathbb{Z}`.
+# Proof by Lagrange's theorem
+
+This proof uses Lagrange's theorem on groups, applied to the multiplicative group of units in $`\mathbb{Z}/p\mathbb{Z}`.
 
 :::theorem "thm:flt-lagrange" (parent := "grp:flt") (lean := "FermatLittleTheorem_Lagrange") (proofColor := "#ddd6fe")
 For any prime $`p` and integer $`a`, one has $`a^p \equiv a \pmod p`.
@@ -85,7 +94,9 @@ $`\mathbb{Z}/p\mathbb{Z}`; by Lagrange's theorem its order divides
 $`p - 1`, so $`a^{p-1} = 1`, and multiplying by $`a` gives the result.
 :::
 
-Third proof is by Alkauskas. It is based on a formal product expansion of a certain rational function, which is used to derive the natural-number form of Fermat's Little Theorem.
+# Alkauskas's proof
+
+This proof is by Alkauskas. It is based on a formal product expansion of a certain rational function, which is used to derive the natural-number form of Fermat's Little Theorem.
 
 :::lemma_ "lem:flt-alkauskas-expansion" (parent := "grp:flt") (lean := "FermatLittleTheorem.Alkauskas.exists_intExpansion")
 Let $`g \in \mathbb{Z}[[x]]` be an integer power series of the form
@@ -113,7 +124,9 @@ congruences over $`d` proves the natural-number form, then the reduction
 {uses "thm:flt-nat-impl-flt"}[] gives the integer form.
 :::
 
-Fourth proof is by a dynamical argument, using the map $`T_n : [0,1] \to [0,1]`
+# Dynamical proof
+
+This proof is a dynamical argument, using the map $`T_n : [0,1] \to [0,1]`
 defined by $`T_n(x) = \{nx\}` for $`0 \le x < 1` and $`T_n(1) = 1`, and considering the fixed points of $`T_{a^p}` that are not fixed by $`T_a`.
 
 :::definition "def:T" (parent := "grp:flt") (lean := "FermatLittleTheorem.Dynamical.T")

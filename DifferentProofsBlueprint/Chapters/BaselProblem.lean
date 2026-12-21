@@ -27,7 +27,9 @@ $`\sum_{n \geq 1} \frac{1}{n^2} = \frac{\pi^2}{6}`. The summand at $`n = 0` is
 $`1 / 0 = 0` by convention.
 :::
 
-First proof uses Parseval's identity, applied to the function $`f(x) = x` on $`(-\pi, \pi]`.
+# Proof by Parseval's identity
+
+This proof uses Parseval's identity, applied to the function $`f(x) = x` on $`(-\pi, \pi]`.
 
 :::theorem "thm:basel-parseval" (parent := "grp:basel") (lean := "BaselProblem_Parseval") (proofColor := "#fbcfe8")
 $`\sum_{n \geq 1} \frac{1}{n^2} = \frac{\pi^2}{6}`.
@@ -54,7 +56,9 @@ $`\sum_{n \geq 1} \frac{1}{n^2} = \frac{\pi^2}{6}`, the value asserted by the
 Basel problem {uses "def:basel"}[].
 :::
 
-Second proof uses Cauchy's method of bounding the partial sums by evaluating a certain
+# Cauchy's proof
+
+This proof uses Cauchy's method of bounding the partial sums by evaluating a certain
 trigonometric polynomial at the angles $`\frac{k\pi}{2n+1}` for $`k = 1, \dots, n`.
 
 :::lemma_ "lem:de-moivre" (parent := "grp:basel") (lean := "BaselProblem.Cauchy.sin_two_mul_add_one")
@@ -143,6 +147,11 @@ $`\frac{\pi^2}{6}`, so by the squeeze theorem the series converges to
 $`\frac{\pi^2}{6}`, the value asserted by the Basel problem {uses "def:basel"}[].
 :::
 
+# Eisenstein series
+%%%
+number := false
+%%%
+
 The third and fourth proofs follow Seewoo Lee's note *New(?) proof of Bassel problem*. Normalize
 the Eisenstein series of weights $`2` and $`4` to have constant term $`1`. Ramanujan's identity for
 the derivative of $`E_2`, compared at the coefficients of $`q` and $`q^2`, then determines the
@@ -207,6 +216,8 @@ $`\alpha_2 = -\frac{4\pi^2}{\zeta(2)} = -24` says $`\zeta(2) = \frac{\pi^2}{6}`
 {uses "def:basel-alpha"}[], and $`\zeta(2) = \sum_{n \geq 1} \frac{1}{n^2}` {uses "def:basel"}[].
 :::
 
+# Proof by Ramanujan's identity
+
 :::theorem "thm:basel-ramanujan" (parent := "grp:basel") (lean := "BaselProblem_Ramanujan") (proofColor := "#fbcfe8")
 $`\sum_{n \geq 1} \frac{1}{n^2} = \frac{\pi^2}{6}`.
 :::
@@ -222,7 +233,9 @@ and the identity with the constant $`\frac{1}{12}` is in fact equivalent to it, 
 just made.
 :::
 
-The fourth proof removes this circularity. Without the value of $`\zeta(2)`, the argument by
+# Proof by Ramanujan's identity without the value of ζ(2)
+
+This proof removes the circularity of the third proof. Without the value of $`\zeta(2)`, the argument by
 modularity gives Ramanujan's identity with $`\frac{1}{12}` replaced by
 $`\kappa = \frac{\zeta(2)}{2\pi^2}`. Its one input from the theory of modular forms, that cusp forms
 of weight $`4` vanish, rests on the transformation of the Dedekind eta function, which is proved

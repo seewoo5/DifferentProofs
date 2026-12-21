@@ -27,6 +27,11 @@ Fermat's theorem on sums of two squares (Fermat's Christmas theorem) states that
 $`p` with $`p \equiv 1 \pmod 4` can be written as $`p = a^2 + b^2` with $`a, b \in \mathbb{N}`.
 :::
 
+# Thue's descent
+%%%
+number := false
+%%%
+
 Two of the proofs below reduce the theorem to the same elementary descent: once $`-1` is known
 to be a square modulo $`p`, a pigeonhole argument recovers the two squares. They differ only in
 how they exhibit a square root of $`-1`.
@@ -45,7 +50,7 @@ $`(a, b) \ne (0, 0)`. Then $`a^2 + b^2 \equiv u^2 b^2 + b^2 \equiv 0 \pmod p`, w
 $`0 < a^2 + b^2 \le 2 r^2 < 2 p`, forcing $`a^2 + b^2 = p`.
 :::
 
-First proof: quadratic reciprocity.
+# Proof by quadratic reciprocity
 
 :::theorem "thm:sos-qr" (parent := "grp:sos") (lean := "FermatSumOfTwoSquares_QuadraticReciprocity") (proofColor := "#fde68a")
 Every prime $`p \equiv 1 \pmod 4` is a sum of two squares.
@@ -58,7 +63,7 @@ $`p \not\equiv 3 \pmod 4`. This holds for $`p \equiv 1 \pmod 4`, so the descent
 {uses "lem:sos-thue"}[] gives $`p = a^2 + b^2`.
 :::
 
-Second proof: Wilson's theorem.
+# Proof by Wilson's theorem
 
 :::theorem "thm:sos-wilson" (parent := "grp:sos") (lean := "FermatSumOfTwoSquares_Wilson") (proofColor := "#fde68a")
 Every prime $`p \equiv 1 \pmod 4` is a sum of two squares.
@@ -71,7 +76,7 @@ exponent $`(p-1)/2` is even, so $`\bigl(((p-1)/2)!\bigr)^2 \equiv -1 \pmod p` ex
 square, and the descent {uses "lem:sos-thue"}[] gives $`p = a^2 + b^2`.
 :::
 
-Third proof: Zagier's "one-sentence" involution proof.
+# Zagier's one-sentence proof by an involution
 
 :::theorem "thm:sos-zagier" (parent := "grp:sos") (lean := "FermatSumOfTwoSquares_Zagier") (proofColor := "#fde68a")
 Every prime $`p \equiv 1 \pmod 4` is a sum of two squares.
@@ -87,7 +92,7 @@ simple involution $`(x, y, z) \mapsto (x, z, y)` must also have a fixed point $`
 $`x^2 + 4y^2 = p`, i.e. $`p = x^2 + (2y)^2`.
 :::
 
-Fourth proof: Alpoge's proof via Jacobi sums.
+# Alpoge's proof by Jacobi sums
 
 :::theorem "thm:sos-jacobi" (parent := "grp:sos") (lean := "FermatSumOfTwoSquares_Jacobi") (proofColor := "#fde68a")
 Every prime $`p \equiv 1 \pmod 4` is a sum of two squares.

@@ -22,6 +22,8 @@ Combinatorial identities.
 For all $`n, k`, $`\sum_{i=0}^{n} \binom{i+k}{k} = \binom{n+k+1}{k+1}`.
 :::
 
+# Proof by induction
+
 :::theorem "thm:hockey-stick-identity-induction" (parent := "grp:comb-identities") (lean := "HockeyStickIdentity_induction")
 The hockey-stick identity holds.
 :::
@@ -30,6 +32,8 @@ The hockey-stick identity holds.
 Induct on $`n`. The successor step adds the last summand and then uses
 Pascal's identity at the end of the diagonal.
 :::
+
+# Proof by double counting
 
 :::theorem "thm:hockey-stick-identity-double-counting" (parent := "grp:comb-identities") (lean := "HockeyStickIdentity_doubleCounting")
 The hockey-stick identity holds.
