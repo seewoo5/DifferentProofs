@@ -9,6 +9,7 @@ import DifferentProofs.InfinitudeOfPrimes.Dirichlet
 import DifferentProofs.InfinitudeOfPrimes.Erdos
 import DifferentProofs.InfinitudeOfPrimes.Euclid
 import DifferentProofs.InfinitudeOfPrimes.Euler
+import DifferentProofs.InfinitudeOfPrimes.Furstenberg
 import DifferentProofs.InfinitudeOfPrimes.Goldbach
 import DifferentProofs.InfinitudeOfPrimes.Kolmogorov
 import DifferentProofs.InfinitudeOfPrimes.Mersenne
@@ -555,4 +556,73 @@ $`n = \mathrm{unfactor}(l)` for the list $`l` of the exponents $`n_i` of $`p_i` 
 $`2^{n_i} \le p_i^{n_i} \le n < 2^{L+1}`, so $`n_i \le L \le 2^j - 2`, and therefore
 $`\#l + 2 \le 2^{j 2^k}` {uses "lem:kolmogorov-encode-bound"}[]. Then
 $`\lfloor \log_2(\#l + 1) \rfloor < j 2^k`, so $`K_U(n) < j 2^k + c = L`, a contradiction.
+:::
+
+# Furstenberg's topological proof
+
+This proof is by Furstenberg, who puts a topology on the integers in which arithmetic
+progressions are both open and closed.
+
+:::definition "def:furstenberg-topology" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.furstenbergTopology")
+Call a set $`U \subseteq \mathbb{Z}` open if for every $`a \in U` there is $`m \ne 0` with
+$`a + m\mathbb{Z} \subseteq U`. These sets form a topology on $`\mathbb{Z}`: the whole of
+$`\mathbb{Z}` is open, a union of open sets is open, and for open $`U, V` and $`a \in U \cap V`
+with $`a + m\mathbb{Z} \subseteq U` and $`a + m'\mathbb{Z} \subseteq V`, we have
+$`a + mm'\mathbb{Z} \subseteq U \cap V`.
+:::
+
+:::definition "def:furstenberg-progression" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.arithmeticProgression")
+For integers $`a` and $`m`, let $`S(a, m) = a + m\mathbb{Z} = \{a + mn : n \in \mathbb{Z}\}`.
+:::
+
+:::lemma_ "lem:furstenberg-open-infinite" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.infinite_of_nonempty_of_isOpen")
+Every nonempty open set in {uses "def:furstenberg-topology"}[] is infinite.
+:::
+
+:::proof "lem:furstenberg-open-infinite"
+A nonempty open set contains some $`a`, hence a progression $`a + m\mathbb{Z}` with $`m \ne 0`,
+and $`n \mapsto a + mn` is injective.
+:::
+
+:::lemma_ "lem:furstenberg-progression-open" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.arithmeticProgression_isOpen")
+For $`m \ne 0`, the progression {uses "def:furstenberg-progression"}[] $`S(a, m)` is open in
+{uses "def:furstenberg-topology"}[].
+:::
+
+:::proof "lem:furstenberg-progression-open"
+If $`x = a + mk`, then $`x + m\mathbb{Z} = S(a, m)`.
+:::
+
+:::lemma_ "lem:furstenberg-progression-closed" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.arithmeticProgression_isClosed")
+For $`m \ne 0`, the progression {uses "def:furstenberg-progression"}[] $`S(a, m)` is closed in
+{uses "def:furstenberg-topology"}[].
+:::
+
+:::proof "lem:furstenberg-progression-closed"
+Its complement is the union of the other residue classes modulo $`m`, which are open as in
+{uses "lem:furstenberg-progression-open"}[]. Concretely, if $`x \notin S(a, m)`, then
+$`x + m\mathbb{Z}` misses $`S(a, m)`: from $`x + mn = a + mk` we would get
+$`x = a + m(k - n)`.
+:::
+
+:::lemma_ "lem:furstenberg-cover" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Furstenberg.compl_neg_one_one_eq_iUnion")
+We have $`\mathbb{Z} \setminus \{-1, 1\} = \bigcup_{p \text{ prime}} S(0, p)`, with
+{uses "def:furstenberg-progression"}[].
+:::
+
+:::proof "lem:furstenberg-cover"
+An integer $`x \ne \pm 1` has $`|x| \ne 1`, so $`|x|` has a prime divisor $`p`, and
+$`x \in S(0, p)`. Conversely, a prime $`p` does not divide $`\pm 1`.
+:::
+
+:::theorem "thm:inf-primes-furstenberg" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes_Furstenberg") (proofColor := "#fed7aa")
+There are infinitely many prime numbers.
+:::
+
+:::proof "thm:inf-primes-furstenberg"
+Suppose there were only finitely many primes. Each $`S(0, p)` is closed
+{uses "lem:furstenberg-progression-closed"}[], so the finite union
+$`\bigcup_{p} S(0, p) = \mathbb{Z} \setminus \{-1, 1\}` is closed
+{uses "lem:furstenberg-cover"}[]. Then $`\{-1, 1\}` is open, nonempty and finite, which
+contradicts {uses "lem:furstenberg-open-infinite"}[].
 :::

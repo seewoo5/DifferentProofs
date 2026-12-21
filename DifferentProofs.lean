@@ -23,6 +23,7 @@ public import DifferentProofs.InfinitudeOfPrimes.Dirichlet
 public import DifferentProofs.InfinitudeOfPrimes.Erdos
 public import DifferentProofs.InfinitudeOfPrimes.Euclid
 public import DifferentProofs.InfinitudeOfPrimes.Euler
+public import DifferentProofs.InfinitudeOfPrimes.Furstenberg
 public import DifferentProofs.InfinitudeOfPrimes.Goldbach
 public import DifferentProofs.InfinitudeOfPrimes.Kolmogorov
 public import DifferentProofs.InfinitudeOfPrimes.Mersenne

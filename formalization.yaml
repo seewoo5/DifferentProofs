@@ -164,6 +164,15 @@ sources:                       # [required] list of sources or an original proof
     license: ""
     author_endorsement: "not-contacted"
 
+  - title: "On the infinitude of primes"
+    authors: ["Harry Furstenberg"]
+    id: "Amer. Math. Monthly 62 (1955), no. 5, 353; doi:10.2307/2307043"
+    type: "article"
+    location: "whole paper"
+    relationship: "formalizes"
+    license: ""
+    author_endorsement: "not-contacted"
+
   - title: "Proofs of Fermat's little theorem (Wikipedia)"
     authors: []                # collectively authored
     id: "https://en.wikipedia.org/wiki/Proofs_of_Fermat%27s_little_theorem"
@@ -339,7 +348,7 @@ status:
     fixes one `Prop`-valued statement in a `Defs.lean` file, and every proof in that
     family proves exactly that `Prop`. Currently covered: Fermat's little theorem
     (4 proofs, plus a variant of the binomial proof that uses only `propext`), the
-    infinitude of primes (12 proofs, including a Dirichlet-style pair
+    infinitude of primes (13 proofs, including a Dirichlet-style pair
     for the classes 1 and 3 mod 4, plus a variant of Euclid's proof that uses only
     `propext`), the irrationality of sqrt 2 (5 proofs),
     Fermat's theorem on sums of two squares (4 proofs), the Basel problem (4 proofs),
@@ -426,6 +435,10 @@ status:
       axioms: *standard_axioms
     - declaration: "InfinitudeOfPrimes_Kolmogorov"
       file: "DifferentProofs/InfinitudeOfPrimes/Kolmogorov.lean"
+      sorry_count: 0
+      axioms: *standard_axioms
+    - declaration: "InfinitudeOfPrimes_Furstenberg"
+      file: "DifferentProofs/InfinitudeOfPrimes/Furstenberg.lean"
       sorry_count: 0
       axioms: *standard_axioms
     - declaration: "InfinitudeOfPrimes_from_one_four"
@@ -796,6 +809,13 @@ fidelity:
       and the invariance bound, is built on mathlib's `Nat.Partrec.Code` in
       `DifferentProofsForMathlib/Computability/KolmogorovComplexity.lean`. The second half of
       the topic, the bound `π(n) ≥ n / log² n` for infinitely many `n`, is not formalized.
+    - Furstenberg's topology on `ℤ` is a named `TopologicalSpace ℤ` rather than an instance,
+      since `ℤ` already carries mathlib's discrete topology; statements say
+      `IsOpen[furstenbergTopology]`. Furstenberg shows that an arithmetic progression `a + mℤ` is
+      closed by writing its complement as the union of the other residue classes modulo `m`;
+      `arithmeticProgression_isClosed` instead checks directly that each point `x` of the
+      complement has its progression `x + mℤ` inside the complement, which is the same
+      observation without enumerating the classes.
     - `FermatLittleTheorem_Constructive` follows the same argument as
       `FermatLittleTheorem_Binomial`, but writes the binomial expansion as a recursion, because
       the statement of `add_pow` uses `Finset.range`, which depends on `Classical.choice`. It also
@@ -877,7 +897,7 @@ alignment:
       module: "DifferentProofs.InfinitudeOfPrimes.Defs"
       status: "proved"
       note: >-
-        Proved twelve ways, including Dirichlet-style variants for the classes 1 and 3 mod 4.
+        Proved thirteen ways, including Dirichlet-style variants for the classes 1 and 3 mod 4.
         `InfinitudeOfPrimes_Constructive` is a further variant of Euclid's proof that uses only
         `propext`.
     - source: "Irrationality of sqrt 2"
