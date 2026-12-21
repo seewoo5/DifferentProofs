@@ -15,7 +15,8 @@
     "InfinitudeOfPrimes_Zeta",
     "InfinitudeOfPrimes_Erdos",
     "InfinitudeOfPrimes_Mersenne",
-    "InfinitudeOfPrimes_Kolmogorov"
+    "InfinitudeOfPrimes_Kolmogorov",
+    "InfinitudeOfPrimes_Furstenberg"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": false

@@ -27,6 +27,7 @@ This project contains formalizations of different proofs of the same mathematica
 - [Erdős' proof](DifferentProofs/InfinitudeOfPrimes/Erdos.lean)
 - [Using Mersenne numbers](DifferentProofs/InfinitudeOfPrimes/Mersenne.lean)
 - [Using Kolmogorov complexity](DifferentProofs/InfinitudeOfPrimes/Kolmogorov.lean)
+- [Furstenberg's topological proof](DifferentProofs/InfinitudeOfPrimes/Furstenberg.lean)
 
 ### Irrationality of √2
 

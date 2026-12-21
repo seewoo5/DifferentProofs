@@ -1,17 +1,34 @@
 module
 
 public import DifferentProofs.InfinitudeOfPrimes.Defs
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Algebra.Order.Star.Int
-public import Mathlib.Algebra.Order.Star.Rat
-public import Mathlib.Data.Set.Basic
-public import Mathlib.NumberTheory.Harmonic.Bounds
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.Topology.Basic
+
+/-!
+# Infinitude of primes via Furstenberg's topology
+
+The proof follows H. Furstenberg, *On the infinitude of primes*, Amer. Math. Monthly 62 (1955),
+no. 5, 353; see also Aigner and Ziegler, *Proofs from THE BOOK*, Chapter 1, Sixth proof.
+
+Call a set `U` of integers open when, around each of its points `a`, it contains a whole
+arithmetic progression `a + mℤ` with `m ≠ 0` (`furstenbergTopology`). A nonempty open set is
+then infinite (`infinite_of_nonempty_of_isOpen`). Each progression `a + mℤ` is open
+(`arithmeticProgression_isOpen`) and also closed (`arithmeticProgression_isClosed`), because
+every point outside it lies in a progression `x + mℤ` that misses it. Every integer other than
+`±1` is divisible by a prime, so `ℤ \ {-1, 1}` is the union of the progressions `pℤ` over the
+primes `p` (`compl_neg_one_one_eq_iUnion`). If there were only finitely many primes, this union
+would be closed, so `{-1, 1}` would be a nonempty finite open set, a contradiction
+(`InfinitudeOfPrimes_Furstenberg`).
+
+The topology is not made an instance, since `ℤ` already carries mathlib's discrete topology:
+statements refer to it as `IsOpen[furstenbergTopology]`, and proofs pass it to mathlib lemmas
+explicitly. Furstenberg shows that `a + mℤ` is closed by writing its complement as the union of
+the other residue classes modulo `m`; `arithmeticProgression_isClosed` checks directly that the
+complement is open, which is the same observation.
+-/
 
 @[expose] public section
 
-open Function Topology
+open Topology
 
 namespace InfinitudeOfPrimes.Furstenberg
 
@@ -20,94 +37,66 @@ around each of its points, a whole arithmetic progression. -/
 @[instance_reducible]
 def furstenbergTopology : TopologicalSpace ℤ where
   IsOpen U := ∀ a ∈ U, ∃ m : ℤ, m ≠ 0 ∧ ∀ n : ℤ, a + m * n ∈ U
-  isOpen_univ := fun a ha ↦ ⟨1, by norm_num, fun n ↦ by simp⟩
-  isOpen_inter s t hs ht := fun a ha ↦ by
-    obtain ⟨ms, hms₁, hms₂⟩ := hs a ha.left
-    obtain ⟨mt, hmt₁, hmt₂⟩ := ht a ha.right
-    refine ⟨ms * mt, mul_ne_zero hms₁ hmt₁, fun n ↦ ⟨?_, ?_⟩⟩
-    · convert hms₂ (mt * n) using 2
-      ring
-    · convert hmt₂ (ms * n) using 2
-      ring
-  isOpen_sUnion S hS := fun a ha ↦ by
-    obtain ⟨t, htS, hta⟩ := Set.mem_sUnion.mp ha
-    obtain ⟨m, hm₁, hm₂⟩ := hS t htS a hta
-    exact ⟨m, hm₁, fun n ↦ Set.mem_sUnion_of_mem (hm₂ n) htS⟩
+  isOpen_univ _ _ := ⟨1, one_ne_zero, fun _ ↦ trivial⟩
+  isOpen_inter s t hs ht a ha := by
+    obtain ⟨ms, hms, hs⟩ := hs a ha.1
+    obtain ⟨mt, hmt, ht⟩ := ht a ha.2
+    exact ⟨ms * mt, mul_ne_zero hms hmt, fun n ↦
+      ⟨by simpa only [mul_assoc] using hs (mt * n),
+        by simpa only [mul_assoc, mul_left_comm ms] using ht (ms * n)⟩⟩
+  isOpen_sUnion S hS a := by
+    rintro ⟨t, htS, hat⟩
+    obtain ⟨m, hm, ht⟩ := hS t htS a hat
+    exact ⟨m, hm, fun n ↦ ⟨t, htS, ht n⟩⟩
 
+/-- The arithmetic progression `a + mℤ`. -/
 def arithmeticProgression (a m : ℤ) : Set ℤ := {a + m * n | n : ℤ}
 
-lemma furstenbergTopology_open_infinite (U : Set ℤ) (hUnonempty : U.Nonempty)
-    (hUopen : IsOpen[furstenbergTopology] U) : Infinite U := by
-  obtain ⟨a, ha⟩ := hUnonempty
-  obtain ⟨m, hm₁, hm₂⟩ := hUopen a ha
-  let f : ℤ → U := fun n ↦ ⟨a + m * n, hm₂ n⟩
-  have hf : Injective f := by
-    unfold f
-    have := Function.Injective.comp (add_right_injective a) (mul_right_injective₀ hm₁)
-    intro x y hxy
-    apply this
-    grind
-  exact Infinite.of_injective f hf
+/-- A nonempty open set in Furstenberg's topology is infinite. -/
+lemma infinite_of_nonempty_of_isOpen {U : Set ℤ} (hU : U.Nonempty)
+    (hUopen : IsOpen[furstenbergTopology] U) : U.Infinite := by
+  obtain ⟨a, ha⟩ := hU
+  obtain ⟨m, hm, hmU⟩ := hUopen a ha
+  exact Set.infinite_of_injective_forall_mem
+    ((add_right_injective a).comp (mul_right_injective₀ hm)) hmU
 
+/-- An arithmetic progression with nonzero difference is open in Furstenberg's topology. -/
 lemma arithmeticProgression_isOpen (a m : ℤ) (hm : m ≠ 0) :
-    IsOpen[furstenbergTopology] (arithmeticProgression a m) := fun x hx ↦ by
-  obtain ⟨s, hs⟩ := hx
-  refine ⟨m, hm, fun n ↦ ?_⟩
-  rw [arithmeticProgression]
-  exact ⟨s + n, by rw [← hs]; ring⟩
+    IsOpen[furstenbergTopology] (arithmeticProgression a m) := by
+  rintro _ ⟨k, rfl⟩
+  exact ⟨m, hm, fun n ↦ ⟨k + n, by rw [mul_add, add_assoc]⟩⟩
 
+/-- An arithmetic progression with nonzero difference is closed in Furstenberg's topology. -/
 lemma arithmeticProgression_isClosed (a m : ℤ) (hm : m ≠ 0) :
     IsClosed[furstenbergTopology] (arithmeticProgression a m) := by
   rw [← @isOpen_compl_iff]
-  intro x hx
-  refine ⟨m, hm, fun n ↦ ?_⟩
-  rintro ⟨y, hy⟩
-  exact hx ⟨y - n, by linear_combination hy⟩
+  exact fun x hx ↦ ⟨m, hm, fun n ⟨k, hk⟩ ↦
+    hx ⟨k - n, by rw [mul_sub, ← add_sub_assoc, hk, add_sub_cancel_right]⟩⟩
 
-lemma cover_ne_one_or_neg_one :
+/-- The integers other than `±1` are exactly the multiples of primes. -/
+lemma compl_neg_one_one_eq_iUnion :
     ({-1, 1} : Set ℤ)ᶜ = ⋃ p : {p : ℕ | p.Prime}, arithmeticProgression 0 p := by
   ext x
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or, Set.mem_iUnion]
   constructor
-  · intro hx
-    obtain ⟨p, hp, hpx⟩ := Int.exists_prime_and_dvd (by grind : x.natAbs ≠ 1)
-    rw [Set.mem_iUnion]
-    refine ⟨⟨p.natAbs, Int.prime_iff_natAbs_prime.mp hp⟩, ?_⟩
-    · simp [arithmeticProgression]
-      obtain ⟨a, ha⟩ := Int.natAbs_dvd.mpr hpx
-      use a
-      grind
-  · intro hx
-    rw [Set.mem_iUnion] at hx
-    obtain ⟨⟨p, hp⟩, n, hn⟩ := hx
-    simp only [zero_add] at hn
-    intro hx
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with hx | hx
-    · rw [hx] at hn
-      have := Dvd.intro n hn
-      rw [Int.natCast_dvd] at this
-      simp at this
-      exact hp.ne_one this
-    · rw [hx] at hn
-      have := Dvd.intro n hn
-      rw [Int.natCast_dvd] at this
-      simp at this
-      exact hp.ne_one this
+  · rintro ⟨h₁, h₂⟩
+    obtain ⟨p, hp, hpx⟩ := Nat.exists_prime_and_dvd (n := x.natAbs) (by
+      simp only [Ne, Int.natAbs_eq_iff, Nat.cast_one, h₁, h₂, or_self, not_false_eq_true])
+    obtain ⟨k, rfl⟩ := Int.natCast_dvd.2 hpx
+    exact ⟨⟨p, hp⟩, k, zero_add _⟩
+  · rintro ⟨⟨p, hp⟩, n, rfl⟩
+    constructor <;> intro h <;>
+      exact hp.not_dvd_one (Int.natCast_dvd.1 (h ▸ Dvd.intro n (zero_add _).symm))
 
 end InfinitudeOfPrimes.Furstenberg
 
 open InfinitudeOfPrimes.Furstenberg in
 theorem InfinitudeOfPrimes_Furstenberg : InfinitudeOfPrimes := by
   by_contra h
-  rw [InfinitudeOfPrimes, Set.not_infinite] at h
-  apply Set.Finite.to_subtype at h
-  have h2' : IsClosed[furstenbergTopology] ({-1, 1} : Set ℤ)ᶜ := by
-    have := @isClosed_iUnion_of_finite _ _ furstenbergTopology h _
-      (fun p ↦ arithmeticProgression_isClosed 0 p (by simp [p.property.ne_zero]))
-    simpa [cover_ne_one_or_neg_one]
-  have h' : IsOpen[furstenbergTopology] {-1, 1}ᶜᶜ :=
-    (@isOpen_compl_iff _ _ furstenbergTopology).mpr h2'
-  simp only [Int.reduceNeg, compl_compl] at h'
-  have hinf : Infinite ({-1, 1} : Set ℤ) :=
-    furstenbergTopology_open_infinite ({-1, 1} : Set ℤ) (by simp) h'
-  exact not_finite ({-1, 1} : Set ℤ)
+  have := (Set.not_infinite.mp h).to_subtype
+  have hclosed : IsClosed[furstenbergTopology] ({-1, 1} : Set ℤ)ᶜ := by
+    rw [compl_neg_one_one_eq_iUnion]
+    exact @isClosed_iUnion_of_finite _ _ furstenbergTopology _ _
+      fun p ↦ arithmeticProgression_isClosed 0 p (mod_cast p.property.ne_zero)
+  refine infinite_of_nonempty_of_isOpen (Set.insert_nonempty _ _) ?_ (Set.toFinite {-1, 1})
+  simpa only [compl_compl] using (@isOpen_compl_iff _ _ furstenbergTopology).2 hclosed
