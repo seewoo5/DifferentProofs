@@ -155,6 +155,15 @@ sources:                       # [required] list of sources or an original proof
     license: ""
     author_endorsement: "not-contacted"
 
+  - title: "Gems of Theoretical Computer Science, Topic 9: Lower Bounds via Kolmogorov Complexity"
+    authors: ["Uwe Schöning", "Randall Pruim"]
+    id: "Springer, 1998; doi:10.1007/978-3-642-60322-8_10"
+    type: "book"
+    location: "Topic 9, pp. 77-78: the infinitude of primes and Exercise 9.1"
+    relationship: "formalizes"   # the argument is G. J. Chaitin's (1979)
+    license: ""
+    author_endorsement: "not-contacted"
+
   - title: "Proofs of Fermat's little theorem (Wikipedia)"
     authors: []                # collectively authored
     id: "https://en.wikipedia.org/wiki/Proofs_of_Fermat%27s_little_theorem"
@@ -305,6 +314,16 @@ related_formalizations:
       whose proof uses `riemannZeta_two`, which mathlib derives from
       `hasSum_zeta_two`. `BaselProblem_RamanujanUnnormalized` formalizes the same
       argument without that dependency.
+  - name: "kolmogorov-complexity-lean"
+    id: "https://github.com/AlexeyMilovanov/kolmogorov-complexity-lean"
+    relationship: "independent"
+    note: >-
+      A Lean 4 library of algorithmic information theory by Alexey Milovanov. Its
+      `KolmogorovMathlib/Complexity/Applications/Primes.lean` bounds the complexity of
+      numbers whose prime factors lie in a fixed finite set, but proves the infinitude of
+      primes by citing mathlib. This project does not depend on it: the Kolmogorov
+      complexity used by `InfinitudeOfPrimes_Kolmogorov` is built separately in
+      `DifferentProofsForMathlib/Computability/KolmogorovComplexity.lean`.
 
 # classification - what area of mathematics the formalized result belongs to.
 classification:
@@ -320,7 +339,7 @@ status:
     fixes one `Prop`-valued statement in a `Defs.lean` file, and every proof in that
     family proves exactly that `Prop`. Currently covered: Fermat's little theorem
     (4 proofs, plus a variant of the binomial proof that uses only `propext`), the
-    infinitude of primes (10 proofs, including a Dirichlet-style pair
+    infinitude of primes (12 proofs, including a Dirichlet-style pair
     for the classes 1 and 3 mod 4, plus a variant of Euclid's proof that uses only
     `propext`), the irrationality of sqrt 2 (5 proofs),
     Fermat's theorem on sums of two squares (4 proofs), the Basel problem (4 proofs),
@@ -403,6 +422,10 @@ status:
       axioms: *standard_axioms
     - declaration: "InfinitudeOfPrimes_Mersenne"
       file: "DifferentProofs/InfinitudeOfPrimes/Mersenne.lean"
+      sorry_count: 0
+      axioms: *standard_axioms
+    - declaration: "InfinitudeOfPrimes_Kolmogorov"
+      file: "DifferentProofs/InfinitudeOfPrimes/Kolmogorov.lean"
       sorry_count: 0
       axioms: *standard_axioms
     - declaration: "InfinitudeOfPrimes_from_one_four"
@@ -764,6 +787,15 @@ fidelity:
       `m ∈ [1, n]` is `b ^ 2 * ∏ p ∈ s, p` for a set `s` of primes at most `n` and
       `1 ≤ b ≤ ⌊√n⌋`. The bound `π(n) ≥ log₂(n) / 2` is stated in the log-free form
       `n ≤ 4 ^ π(n)`.
+    - The Kolmogorov-complexity proof (Schöning and Pruim, Topic 9) measures the complexity
+      `K(n)` of the number `n` rather than of its binary representation `bin(n)`. It codes the
+      exponents of `n` with mathlib's `Encodable (List ℕ)` followed by a bijective binary
+      numeral, so the description of `n` has length `O(2 ^ k log log n)` rather than
+      `O(k log log n)`. For a fixed number `k` of primes this is still `O(log log n)`, which is
+      all the book's Exercise 9.1 needs. Kolmogorov complexity itself, with incompressibility
+      and the invariance bound, is built on mathlib's `Nat.Partrec.Code` in
+      `DifferentProofsForMathlib/Computability/KolmogorovComplexity.lean`. The second half of
+      the topic, the bound `π(n) ≥ n / log² n` for infinitely many `n`, is not formalized.
     - `FermatLittleTheorem_Constructive` follows the same argument as
       `FermatLittleTheorem_Binomial`, but writes the binomial expansion as a recursion, because
       the statement of `add_pow` uses `Finset.range`, which depends on `Classical.choice`. It also
@@ -845,7 +877,7 @@ alignment:
       module: "DifferentProofs.InfinitudeOfPrimes.Defs"
       status: "proved"
       note: >-
-        Proved ten ways, including Dirichlet-style variants for the classes 1 and 3 mod 4.
+        Proved twelve ways, including Dirichlet-style variants for the classes 1 and 3 mod 4.
         `InfinitudeOfPrimes_Constructive` is a further variant of Euclid's proof that uses only
         `propext`.
     - source: "Irrationality of sqrt 2"

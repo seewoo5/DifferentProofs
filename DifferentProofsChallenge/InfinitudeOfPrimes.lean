@@ -46,3 +46,5 @@ theorem InfinitudeOfPrimes_from_three_four : InfinitudeOfPrimes := sorry
 theorem InfinitudeOfPrimes_Zeta : InfinitudeOfPrimes := sorry
 
 theorem InfinitudeOfPrimes_Erdos : InfinitudeOfPrimes := sorry
+
+theorem InfinitudeOfPrimes_Kolmogorov : InfinitudeOfPrimes := sorry
