@@ -61,7 +61,8 @@ pairs `g < g'` of the set, finitely many, have a common `δ > 0` with `g + δ < 
 coordinate moves right by `0` or by `t < δ`. -/
 theorem exists_strictMonoOn_perturb (s : Finset ℝ) (a : ℝ) :
     ∃ δ > 0, ∀ t, 0 ≤ t → t < δ → StrictMonoOn (perturb a t) s := by
-  obtain ⟨δ, hδ, hgap⟩ := Pi.exists_forall_pos_add_lt fun p : {p : s × s // (p.1 : ℝ) < p.2} ↦ p.2
+  obtain ⟨δ, hδ, hgap⟩ :=
+    Pi.exists_forall_pos_add_lt fun p : {p : s × s // (p.1 : ℝ) < p.2} ↦ p.property
   refine ⟨δ, hδ, fun t ht₀ ht₁ g hg g' hg' h ↦ ?_⟩
   unfold perturb nonLatticeIndicator
   split_ifs <;> linarith [hgap ⟨(⟨g, hg⟩, ⟨g', hg'⟩), h⟩]

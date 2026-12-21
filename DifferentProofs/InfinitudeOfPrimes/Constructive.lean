@@ -25,6 +25,9 @@ lemmas used there, which reach `Classical.choice`, are replaced:
 For the same reason the file avoids `lia`. It also avoids `omega` and the coercion of an `Equiv` to
 a function, which reach `Quot.sound`, and uses the fields `toFun` and `invFun` of the `Equiv`
 directly.
+Strong induction is `Nat.strongRec`, which recurses structurally: from Lean v4.37 core's
+`WellFounded.fix`, and with it `Nat.strong_induction_on`, uses `Classical.choice`
+([lean4#14892](https://github.com/leanprover/lean4/pull/14892)).
 -/
 
 @[expose] public section
@@ -50,7 +53,7 @@ theorem forall_or_exists_dvd (m k : ℕ) :
 /-- Every `m ≥ 2` has a prime factor: `m` itself if the search finds no divisor other than `1`, and
 a prime factor of the divisor otherwise. -/
 theorem exists_prime_dvd (m : ℕ) (hm : 2 ≤ m) : ∃ p, p.Prime ∧ p ∣ m := by
-  induction m using Nat.strong_induction_on with
+  induction m using Nat.strongRec with
   | _ m ih =>
     rcases forall_or_exists_dvd m m with h | ⟨d, hd, hdm, hd1⟩
     · exact ⟨m, Nat.prime_def_lt.mpr ⟨hm, h⟩, Nat.dvd_refl m⟩

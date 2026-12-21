@@ -23,13 +23,20 @@ So `√2` is not merely different from every rational: it is apart from it by an
 
 The statement `IrrationalSqrtTwo` cannot be, whatever the proof: `Irrational (Real.sqrt 2)` itself
 depends on `Classical.choice`, because mathlib's `Real` and `Real.sqrt` do. The argument never needs
-`ℝ`, though, only a nonnegative square root of `2` in an ordered field. So:
+`ℝ`, though, only a nonnegative square root of `2` in an ordered commutative ring. So:
 
-* `IrrationalSqrtTwoNat_Constructive`, that `p ^ 2 = 2 * q ^ 2` forces `q = 0`, and
-  `IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two`, the estimate in a partially ordered field,
-  depend only on `propext` and `Quot.sound`. The `#guard_msgs` at the end of this file fail the
-  build otherwise, and `comparator/IrrationalSqrtTwoConstructive.json` has Comparator check the
-  first of them in CI.
+* `IrrationalSqrtTwoNat_Constructive`, that `p ^ 2 = 2 * q ^ 2` forces `q = 0`, depends only on
+  `propext`, and `IrrationalSqrtTwo.Constructive.apart_of_mul_eq`, the estimate in a partially
+  ordered commutative ring, only on `propext` and `Quot.sound`. The `#guard_msgs` at the end of this
+  file fail the build otherwise, and `comparator/IrrationalSqrtTwoConstructive.json` has Comparator
+  check the first of them in CI.
+* `IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two`, the estimate in a field, with `a / b` and
+  `1 / (3 * b ^ 2)`, depends on `Classical.choice` whatever the proof. From Lean v4.37
+  ([lean4#14892](https://github.com/leanprover/lean4/pull/14892)) core's `WellFounded.fix`
+  uses the axiom, and every statement about a `Field` reaches it through the field's cast from
+  `ℚ`: the coprimality proof in `Rat.ofInt` goes through `Nat.gcd.induction`, which core proves
+  with `Nat.strongRecOn`. This is why the estimate is proved in a commutative ring, and only its
+  last step divides.
 * `IrrationalSqrtTwo.Constructive.one_div_le_abs_sqrt_two_sub` and `IrrationalSqrtTwo_Constructive`
   instantiate the estimate at `K = ℝ` and `s = √2`, and report `Classical.choice` because `ℝ` does.
 
@@ -38,8 +45,9 @@ which is why `IsTwoAdicVal` is defined below. So do many of its order lemmas, mo
 `lt_or_eq_of_le` on a partial order and the instance `IsStrictOrderedRing.toIsOrderedRing`, which is
 why a few of them are proved below from the fields of `IsStrictOrderedRing`. On goals like the ones
 in this file, the proofs found by `grind`, `lia`, `linarith`, `nlinarith`, `positivity`, `norm_num`,
-`field_simp` and `linear_combination` reach it as well, and those found by `omega`, `ring` and
-`push_cast` do not. So `omega` takes the place of the project's usual `lia` below.
+`field_simp` and `linear_combination` reach it as well, and from Lean v4.37 so do those found by
+`omega`. Those found by `ring` and `push_cast` do not. So the arithmetic on natural numbers below is
+done by hand, by `% 2` and `Nat.exists_eq_add_of_lt`.
 
 ## Differences from the source
 
@@ -51,10 +59,11 @@ in this file, the proofs found by `grind`, `lia`, `linarith`, `nlinarith`, `posi
   `Classical.choice` means that the proof cannot split on elements of `K`.
 * The source calls the case `3 / 2 < a / b` trivial. Here it is `3 * b + 1 ≤ 2 * a` and `2 * s < 3`,
   which together give `1 / (3 * b ^ 2) < a / b - s` (`apart_of_mul_eq`).
-* We clear the denominators in the chain of inequalities (`lt_of_mul_eq_natCast`). Division by
-  `√2 + a / b`, which the question asks about, becomes the hypothesis `PosMulReflectLT K` applied to
-  the positive element `s + a / b`.
-* The inequality comes out strict, since `s + a / b < 3` is. That suits `IsStrictOrderedRing`, whose
+* We clear the denominators. The estimate is proved in a commutative ring, for `x` and `c` with
+  `x * b = a` and `c * (3 * b ^ 2) = 1` in place of `a / b` and `1 / (3 * b ^ 2)`, and the chain of
+  inequalities becomes `lt_of_mul_eq_natCast`. Division by `√2 + a / b`, which the question asks
+  about, becomes the hypothesis `PosMulReflectLT K` applied to the positive element `s + x`.
+* The inequality comes out strict, since `s + x < 3` is. That suits `IsStrictOrderedRing`, whose
   fields multiply `<` but not `≤`.
 -/
 
@@ -67,16 +76,31 @@ namespace IrrationalSqrtTwo.Constructive
 /-- `k` is the `2`-adic valuation of `n`, that is, `n` is `2 ^ k` times an odd number. -/
 def IsTwoAdicVal (k n : ℕ) : Prop := ∃ m, n = 2 ^ k * (2 * m + 1)
 
+theorem IsTwoAdicVal.two_mul {k n : ℕ} : IsTwoAdicVal k n → IsTwoAdicVal (k + 1) (2 * n)
+  | ⟨m, hm⟩ => ⟨m, by rw [hm, pow_succ', mul_assoc]⟩
+
+theorem IsTwoAdicVal.sq {k n : ℕ} : IsTwoAdicVal k n → IsTwoAdicVal (2 * k) (n ^ 2)
+  | ⟨m, hm⟩ => ⟨2 * m ^ 2 + 2 * m, by rw [hm]; ring⟩
+
+/-- An even number is not odd. -/
+theorem two_mul_ne_two_mul_add_one {m n : ℕ} (h : 2 * m = 2 * n + 1) : False := by
+  have h1 := congrArg (· % 2) h
+  simp only [Nat.mul_add_mod, Nat.mul_mod_right] at h1
+  exact absurd h1 (by decide)
+
 /-- Every positive integer has a `2`-adic valuation, by repeatedly halving it. -/
 theorem exists_isTwoAdicVal (n : ℕ) (hn : 0 < n) : ∃ k, IsTwoAdicVal k n := by
-  induction n using Nat.strongRecOn with
+  induction n using Nat.strongRec with
   | ind n ih =>
+    have hk := Nat.div_add_mod n 2
     rcases Nat.mod_two_eq_zero_or_one n with h | h
-    · obtain ⟨k, m, hm⟩ := ih (n / 2) (by omega) (by omega)
-      refine ⟨k + 1, m, ?_⟩
-      rw [pow_succ', mul_assoc, ← hm]
-      omega
-    · exact ⟨0, n / 2, by rw [pow_zero, one_mul]; omega⟩
+    · rw [h, Nat.add_zero] at hk
+      generalize n / 2 = k at hk
+      subst hk
+      have hk : 0 < k := Nat.pos_of_ne_zero fun h0 => by subst h0; exact absurd hn (by decide)
+      obtain ⟨l, hl⟩ := ih k (Nat.two_mul k ▸ Nat.lt_add_of_pos_right hk) hk
+      exact ⟨l + 1, hl.two_mul⟩
+    · exact ⟨0, n / 2, by rw [pow_zero, one_mul, ← h, hk]⟩
 
 /-- The `2`-adic valuation of a number is unique. -/
 theorem IsTwoAdicVal.unique : ∀ {k l n : ℕ}, IsTwoAdicVal k n → IsTwoAdicVal l n → k = l
@@ -84,30 +108,26 @@ theorem IsTwoAdicVal.unique : ∀ {k l n : ℕ}, IsTwoAdicVal k n → IsTwoAdicV
   | 0, l + 1, n, ⟨m, hm⟩, ⟨m', hm'⟩ | l + 1, 0, n, ⟨m', hm'⟩, ⟨m, hm⟩ => by
     rw [pow_zero, one_mul] at hm
     rw [pow_succ', mul_assoc] at hm'
-    omega
+    exact (two_mul_ne_two_mul_add_one (hm'.symm.trans hm)).elim
   | k + 1, l + 1, n, ⟨m, hm⟩, ⟨m', hm'⟩ => by
     rw [pow_succ', mul_assoc] at hm hm'
-    exact congrArg (· + 1) (IsTwoAdicVal.unique (n := 2 ^ k * (2 * m + 1)) ⟨m, rfl⟩ ⟨m', by omega⟩)
-
-theorem IsTwoAdicVal.two_mul {k n : ℕ} : IsTwoAdicVal k n → IsTwoAdicVal (k + 1) (2 * n)
-  | ⟨m, hm⟩ => ⟨m, by rw [hm, pow_succ', mul_assoc]⟩
-
-theorem IsTwoAdicVal.sq {k n : ℕ} : IsTwoAdicVal k n → IsTwoAdicVal (2 * k) (n ^ 2)
-  | ⟨m, hm⟩ => ⟨2 * m ^ 2 + 2 * m, by rw [hm]; ring⟩
+    exact congrArg (· + 1) (IsTwoAdicVal.unique (n := 2 ^ k * (2 * m + 1)) ⟨m, rfl⟩
+      ⟨m', Nat.eq_of_mul_eq_mul_left Nat.two_pos (hm.symm.trans hm')⟩)
 
 /-- The valuation of `a ^ 2` is even and that of `2 * b ^ 2` is odd, so they are different. -/
 theorem sq_ne_two_mul_sq {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : a ^ 2 ≠ 2 * b ^ 2 := fun h => by
   obtain ⟨k, hk⟩ := exists_isTwoAdicVal a ha
   obtain ⟨l, hl⟩ := exists_isTwoAdicVal b hb
-  have := hk.sq.unique (h ▸ hl.sq.two_mul)
-  omega
+  exact two_mul_ne_two_mul_add_one (hk.sq.unique (h ▸ hl.sq.two_mul))
 
 /-- `|2 * b ^ 2 - a ^ 2| ≥ 1`, in a form that says which of the two numbers is the larger. -/
 theorem exists_sq_eq_add {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
     (∃ n, 0 < n ∧ 2 * b ^ 2 = a ^ 2 + n) ∨ ∃ n, 0 < n ∧ a ^ 2 = 2 * b ^ 2 + n := by
   rcases Nat.lt_or_gt_of_ne (sq_ne_two_mul_sq ha hb) with h | h
-  · exact .inl ⟨2 * b ^ 2 - a ^ 2, by omega, by omega⟩
-  · exact .inr ⟨a ^ 2 - 2 * b ^ 2, by omega, by omega⟩
+  · obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_lt h
+    exact .inl ⟨n + 1, n.succ_pos, hn⟩
+  · obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_lt h
+    exact .inr ⟨n + 1, n.succ_pos, hn⟩
 
 /-- If `3 * b < 2 * a`, then `9 * b ^ 2 + 2 ≤ 6 * a * b`. -/
 theorem exists_six_mul_eq {a b : ℕ} (hb : 0 < b) (h : 3 * b < 2 * a) :
@@ -123,16 +143,10 @@ theorem exists_six_mul_eq {a b : ℕ} (hb : 0 < b) (h : 3 * b < 2 * a) :
 
 section Estimate
 
-variable {K : Type*} [Field K]
-
-/-- Unlike `div_mul_cancel₀`, this does not go through `GroupWithZero.toDivisionMonoid`, which
-depends on `Classical.choice`. -/
-theorem div_mul_cancel {a b : K} (hb : b ≠ 0) : a / b * b = a := by
-  rw [DivInvMonoid.div_eq_mul_inv, mul_assoc, mul_comm _ b, DivisionRing.mul_inv_cancel b hb,
-    mul_one]
+variable {K : Type*} [CommRing K]
 
 /-- The identity of the source, `(s - x) * (b ^ 2 * (s + x)) = 2 * b ^ 2 - a ^ 2`, for a square root
-`s` of `2` and `x = a / b`. -/
+`s` of `2` and `x` with `x * b = a`. -/
 theorem sub_mul_eq {s x a b : K} (hs2 : s ^ 2 = 2) (hx : x * b = a) :
     (s - x) * (b ^ 2 * (s + x)) = 2 * b ^ 2 - a ^ 2 :=
   calc (s - x) * (b ^ 2 * (s + x)) = s ^ 2 * b ^ 2 - (x * b) ^ 2 := by ring
@@ -208,8 +222,15 @@ theorem lt_of_mul_eq_natCast {y P c b : K} {n : ℕ} (hb : 0 < b) (hP : 0 < P) (
   rw [key]
   exact add_pos_of_nonneg (natCast_nonneg _) hP3
 
-/-- The estimate in terms of `x = a / b` and `c = 1 / (3 * b ^ 2)`. Keeping these as variables means
-that `ring` does not have to see a division. -/
+/-- **Quantitative apartness of `√2` from every positive rational, without `Classical.choice`.** Let
+`K` be a partially ordered commutative ring in which we can divide by positive elements, and let `s`
+be a nonnegative square root of `2` in `K`. For positive integers `a` and `b`, let `x` and `c`
+satisfy `x * b = a` and `c * (3 * b ^ 2) = 1`; in a field, they are `a / b` and `1 / (3 * b ^ 2)`.
+Then `x` is at distance more than `c` from `s`, on a side determined by `a` and `b`.
+
+The order on `K` need not be total or decidable, so this is stated as a disjunction rather than with
+an absolute value. It is stated without division because every statement about a `Field` depends on
+`Classical.choice`; see `apart_of_sq_eq_two`. -/
 theorem apart_of_mul_eq {s x c : K} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2) (ha : 0 < a)
     (hb : 0 < b) (hx : x * b = a) (hc : c * (3 * (b : K) ^ 2) = 1) : c < s - x ∨ c < x - s := by
   have hb' : (0 : K) < b := natCast_pos hb
@@ -241,7 +262,7 @@ theorem apart_of_mul_eq {s x c : K} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2)
           ring
     rw [key]
     exact add_pos_of_nonneg (natCast_nonneg m) (mul_pos h3s h3b)
-  · -- `a / b ≤ 3 / 2`, so that `s + a / b < 3`
+  · -- `a / b ≤ 3 / 2`, so that `s + x < 3`
     obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le h
     have hj' : 3 * (b : K) = 2 * a + j := by
       have := congrArg (Nat.cast (R := K)) hj
@@ -273,19 +294,37 @@ theorem apart_of_mul_eq {s x c : K} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2)
       rw [this, sub_mul_eq hs2 hx, h']
       ring
 
-/-- **Quantitative apartness of `√2` from every positive rational, without `Classical.choice`.** Let
-`K` be a partially ordered field in which we can divide by positive elements, and let `s` be a
-nonnegative square root of `2` in `K`. Then every `a / b` with `a` and `b` positive integers is
-at distance more than `1 / (3 * b ^ 2)` from `s`, on a side determined by `a` and `b`.
+end Estimate
 
-The order on `K` need not be total or decidable, so this is stated as a disjunction rather than with
-an absolute value. Its proof splits only on natural numbers. -/
+/-! ### The estimate in a field -/
+
+section Field
+
+variable {K : Type*} [Field K]
+
+/-- Unlike `div_mul_cancel₀`, this does not go through `GroupWithZero.toDivisionMonoid`, which
+depends on `Classical.choice`. -/
+theorem div_mul_cancel {a b : K} (hb : b ≠ 0) : a / b * b = a := by
+  rw [DivInvMonoid.div_eq_mul_inv, mul_assoc, mul_comm _ b, DivisionRing.mul_inv_cancel b hb,
+    mul_one]
+
+variable [PartialOrder K] [IsStrictOrderedRing K] [PosMulReflectLT K]
+
+/-- **Quantitative apartness of `√2` from every positive rational**, in a field: `apart_of_mul_eq`
+with `x = a / b` and `c = 1 / (3 * b ^ 2)`. Let `K` be a partially ordered field in which we can
+divide by positive elements, and let `s` be a nonnegative square root of `2` in `K`. Then every
+`a / b` with `a` and `b` positive integers is at distance more than `1 / (3 * b ^ 2)` from `s`, on a
+side determined by `a` and `b`.
+
+Unlike `apart_of_mul_eq`, this depends on `Classical.choice`, as every statement about a `Field`
+does from Lean v4.37 ([lean4#14892](https://github.com/leanprover/lean4/pull/14892)). Its
+proof adds nothing to what the statement forces. -/
 theorem apart_of_sq_eq_two {s : K} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2) {a b : ℕ} (ha : 0 < a)
     (hb : 0 < b) : 1 / (3 * (b : K) ^ 2) < s - a / b ∨ 1 / (3 * (b : K) ^ 2) < a / b - s :=
   apart_of_mul_eq hs hs2 ha hb (div_mul_cancel (natCast_pos hb).ne')
     (div_mul_cancel (mul_pos three_pos (pow_pos (natCast_pos hb) 2)).ne')
 
-end Estimate
+end Field
 
 /-! ### The real numbers -/
 
@@ -301,13 +340,14 @@ end IrrationalSqrtTwo.Constructive
 
 open IrrationalSqrtTwo.Constructive in
 /-- **The irrationality of `√2`**, in the natural-number form, from the parity of the `2`-adic
-valuations alone. This depends only on `propext` and `Quot.sound`. -/
+valuations alone. This depends only on `propext`. -/
 theorem IrrationalSqrtTwoNat_Constructive : IrrationalSqrtTwoNat := fun p q h => by
   rcases Nat.eq_zero_or_pos q with hq | hq
   · exact hq
   · rcases Nat.eq_zero_or_pos p with rfl | hp
-    · have := Nat.pow_pos (n := 2) hq
-      omega
+    · have h2 : 0 < 2 * q ^ 2 := Nat.mul_pos Nat.two_pos (Nat.pow_pos hq)
+      rw [← h] at h2
+      exact absurd h2 (by decide)
     · exact absurd h (sq_ne_two_mul_sq hp hq)
 
 open IrrationalSqrtTwo.Constructive in
@@ -328,12 +368,12 @@ theorem IrrationalSqrtTwo_Constructive : IrrationalSqrtTwo := by
 
 /-! ### The axioms -/
 
-/-- info: 'IrrationalSqrtTwoNat_Constructive' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'IrrationalSqrtTwoNat_Constructive' depends on axioms: [propext] -/
 #guard_msgs in
 #print axioms IrrationalSqrtTwoNat_Constructive
 
 /--
-info: 'IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two' depends on axioms: [propext, Quot.sound]
+info: 'IrrationalSqrtTwo.Constructive.apart_of_mul_eq' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two
+#print axioms IrrationalSqrtTwo.Constructive.apart_of_mul_eq

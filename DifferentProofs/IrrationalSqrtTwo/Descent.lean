@@ -11,7 +11,10 @@ odd. Writing `p = 2 * r` gives `q ^ 2 = 2 * r ^ 2`, a solution with a smaller fi
 
 The natural-number form `IrrationalSqrtTwoNat_Descent` depends only on `propext`, which its
 statement already forces, so no proof of it can use fewer axioms. Keeping it there rules out `lia`,
-`omega` and mathlib's `Nat.Prime.dvd_of_dvd_pow`, which reach `Classical.choice` or `Quot.sound`.
+`omega` and mathlib's `Nat.Prime.dvd_of_dvd_pow`, which reach `Classical.choice` or `Quot.sound`,
+and the descent is `Nat.strongRec`, since from Lean v4.37 `Nat.strong_induction_on` reaches
+`Classical.choice` through core's `WellFounded.fix`
+([lean4#14892](https://github.com/leanprover/lean4/pull/14892)).
 The `#guard_msgs` at the end of this file fail the build otherwise, and
 `comparator/IrrationalSqrtTwoDescentConstructive.json` has Comparator check this in CI.
 `IrrationalSqrtTwo_Descent` depends on `Classical.choice`, because the statement
@@ -39,7 +42,7 @@ end IrrationalSqrtTwo.Descent
 open IrrationalSqrtTwo.Descent in
 lemma IrrationalSqrtTwoNat_Descent : IrrationalSqrtTwoNat := by
   intro p
-  induction p using Nat.strong_induction_on with
+  induction p using Nat.strongRec with
   | _ p ih =>
     intro q hpq
     rcases Nat.eq_zero_or_pos q with hq | hq

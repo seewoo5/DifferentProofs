@@ -15,28 +15,28 @@ private lemma neg_pi_lt_pi : (-π : ℝ) < π := neg_lt_self pi_pos
 
 /-- A constant function has vanishing Fourier coefficients at nonzero frequencies. -/
 private lemma fourierCoeffOn_one_eq_zero {a b : ℝ} (hab : a < b) {n : ℤ} (hn : n ≠ 0) :
-    fourierCoeffOn hab (fun _ : ℝ ↦ (1 : ℂ)) n = 0 := by
-  rw [fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ ↦ 0)
+    AddCircle.fourierCoeffOn hab (fun _ : ℝ ↦ (1 : ℂ)) n = 0 := by
+  rw [AddCircle.fourierCoeffOn_of_hasDerivAt hab hn (f' := fun _ ↦ 0)
       (fun x _ ↦ hasDerivAt_const x 1) intervalIntegrable_const,
-    sub_self, mul_zero, zero_sub, fourierCoeffOn_eq_integral]
+    sub_self, mul_zero, zero_sub, AddCircle.fourierCoeffOn_eq_integral]
   simp
 
 /-- The `n`-th Fourier coefficient of `x ↦ x` on `[-π, π]` has squared norm `1 / n²`.
 At `n = 0` both sides are `0` (using `1 / 0 = 0`). -/
 private lemma coeff_norm_sq (n : ℤ) :
-    ‖fourierCoeffOn neg_pi_lt_pi (fun x ↦ (x : ℂ)) n‖ ^ 2 = 1 / (n : ℝ) ^ 2 := by
+    ‖AddCircle.fourierCoeffOn neg_pi_lt_pi (fun x ↦ (x : ℂ)) n‖ ^ 2 = 1 / (n : ℝ) ^ 2 := by
   rcases eq_or_ne n 0 with rfl | hn
-  · have h0 : fourierCoeffOn neg_pi_lt_pi (fun x ↦ (x : ℂ)) 0 = 0 := by
-      rw [fourierCoeffOn_eq_integral]
-      simp only [neg_zero, fourier_zero, one_smul]
+  · have h0 : AddCircle.fourierCoeffOn neg_pi_lt_pi (fun x ↦ (x : ℂ)) 0 = 0 := by
+      rw [AddCircle.fourierCoeffOn_eq_integral]
+      simp only [neg_zero, AddCircle.fourier_zero, one_smul]
       rw [intervalIntegral.integral_ofReal, integral_id]
       norm_num
     simp [h0]
-  · rw [fourierCoeffOn_of_hasDerivAt neg_pi_lt_pi hn (f' := fun _ ↦ 1)
+  · rw [AddCircle.fourierCoeffOn_of_hasDerivAt neg_pi_lt_pi hn (f' := fun _ ↦ 1)
         (fun x _ ↦ by simpa using (hasDerivAt_id x).ofReal_comp) intervalIntegrable_const,
       fourierCoeffOn_one_eq_zero neg_pi_lt_pi hn,
       mul_zero, sub_zero, norm_mul, norm_mul]
-    have hf : ∀ x : AddCircle (π - -π), ‖fourier (-n) x‖ = 1 := fun x ↦ Circle.norm_coe _
+    have hf : ∀ x : AddCircle (π - -π), ‖AddCircle.fourier (-n) x‖ = 1 := fun x ↦ Circle.norm_coe _
     simp only [hf, one_mul]
     rw [show ((π : ℂ) - ((-π : ℝ) : ℂ)) = ((2 * π : ℝ) : ℂ) by push_cast; ring,
       norm_div, norm_one, Complex.norm_real, Real.norm_eq_abs,
@@ -61,7 +61,7 @@ theorem BaselProblem_Parseval : BaselProblem := by
     rw [integral_pow]; ring
   have hsum : Summable (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ) ^ 2) :=
     summable_one_div_nat_pow.mpr one_lt_two
-  have hp := tsum_sq_fourierCoeffOn neg_pi_lt_pi hL2
+  have hp := AddCircle.tsum_sq_fourierCoeffOn neg_pi_lt_pi hL2
   simp_rw [coeff_norm_sq] at hp
   rw [hint, smul_eq_mul] at hp
   have hconv : ∑' (i : ℤ), (1 : ℝ) / (i : ℝ) ^ 2 = 2 * ∑' (n : ℕ), (1 : ℝ) / (n : ℝ) ^ 2 := by

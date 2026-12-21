@@ -98,8 +98,8 @@ lemma T_num_fp_eq (n : ℕ) (hn : 2 ≤ n) : Nat.card {x : I | T n x = x} = n :=
       change ((n - 1 : ℕ) : ℝ) / ((n : ℝ) - 1) = (x : ℝ)
       rw [hn1_eq, div_self hn1_ne]
       exact (congr_arg Subtype.val hx1).symm
-    · have hxv_lt : (x : ℝ) < 1 := lt_of_le_of_ne x.2.2 (fun h => hx1 (Subtype.ext h))
-      have hxv_nn : 0 ≤ (x : ℝ) := x.2.1
+    · have hxv_lt : (x : ℝ) < 1 := lt_of_le_of_ne x.property.2 (fun h => hx1 (Subtype.ext h))
+      have hxv_nn : 0 ≤ (x : ℝ) := x.property.1
       have heq : Int.fract ((n : ℝ) * (x : ℝ)) = (x : ℝ) := by
         have := congr_arg Subtype.val hx
         rw [T_val_of_ne hx1] at this
@@ -197,8 +197,8 @@ private lemma fixedDiff_card {a p : ℕ} (hp : p.Prime) (ha : 2 ≤ a) :
 
 private noncomputable def fixedDiffStep (a p : ℕ) (hp : p.Prime) :
     fixedDiff a p → fixedDiff a p := fun x =>
-  ⟨T a (x : I), T_mem_fixed_diff hp (by simpa [fixedDiff] using x.2.1)
-    (by simpa [fixedDiff] using x.2.2)⟩
+  ⟨T a (x : I), T_mem_fixed_diff hp (by simpa [fixedDiff] using x.property.1)
+    (by simpa [fixedDiff] using x.property.2)⟩
 
 private lemma fixedDiffStep_iter_val {a p : ℕ} (hp : p.Prime) :
     ∀ n : ℕ, ∀ x : fixedDiff a p,
@@ -218,12 +218,12 @@ private lemma fixedDiffStep_pow {a p : ℕ} (hp : p.Prime) :
   calc
     _ = (T a)^[p] (x : I) := fixedDiffStep_iter_val hp p x
     _ = T (a ^ p) (x : I) := by rw [T_iterate a hp.pos]
-    _ = (x : I) := by simpa [fixedDiff] using x.2.1
+    _ = (x : I) := by simpa [fixedDiff] using x.property.1
 
 private lemma fixedDiffStep_fixedpointfree {a p : ℕ} (hp : p.Prime) :
     ∀ x : fixedDiff a p, fixedDiffStep a p hp x ≠ x := by
   intro x hx
-  exact x.2.2 (by
+  exact x.property.2 (by
     simpa [fixedDiff, fixedDiffStep] using
       congr_arg (fun y : fixedDiff a p => (y : I)) hx)
 
@@ -259,7 +259,7 @@ private lemma prime_dvd_card_of_fixedpointfree_periodic
   have hfixed_card : Nat.card (MulAction.fixedPoints (Multiplicative (ZMod p)) α) = 0 := by
     rw [Finite.card_eq_zero_iff]
     refine ⟨fun x => ?_⟩
-    exact hfix x.1 ((hgen x.1).symm.trans (x.2 (Multiplicative.ofAdd (1 : ZMod p))))
+    exact hfix x.val ((hgen x.val).symm.trans (x.property (Multiplicative.ofAdd (1 : ZMod p))))
   have hG : IsPGroup p (Multiplicative (ZMod p)) := IsPGroup.of_card (n := 1) (by simp)
   exact Nat.modEq_zero_iff_dvd.mp <| by
     simpa [hfixed_card] using hG.card_modEq_card_fixedPoints α

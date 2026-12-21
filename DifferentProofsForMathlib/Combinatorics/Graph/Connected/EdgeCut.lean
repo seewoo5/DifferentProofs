@@ -95,7 +95,7 @@ theorem isBond_of_minimal (hst : Relation.ReflTransGen G.Adj s t)
     · obtain ⟨u, w, huw, hu, hw⟩ := hlink e he
       exact ⟨u, w, huw, hu, fun hwX ↦ htX (hwX.trans (reflTransGen_deleteEdges_symm hw))⟩
   refine ⟨⟨hcutX ▸ G.isEdgeCut_edgeCut X, ?_⟩, ?_⟩
-  · rw [nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     exact hS.prop (by rwa [deleteEdges_empty])
   · rintro C ⟨⟨Y, rfl⟩, e₀, he₀⟩ hCS e he

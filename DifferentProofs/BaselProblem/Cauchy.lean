@@ -29,7 +29,7 @@ lemma sin_two_mul_add_one (n : ℕ) (θ : ℝ) :
         * Real.cos θ ^ (2 * (n - j)) * Real.sin θ ^ (2 * j + 1) := by
   have hL : Real.sin ((2 * n + 1) * θ)
       = ((Complex.cos (θ : ℂ) + Complex.sin (θ : ℂ) * I) ^ (2 * n + 1)).im := by
-    rw [← Complex.exp_mul_I, ← Complex.exp_nat_mul,
+    rw [← Complex.exp_mul_I, ← Complex.exp_natCast_mul,
       show ((2 * n + 1 : ℕ) : ℂ) * ((θ : ℂ) * I) = (((2 * n + 1 : ℕ) * θ : ℝ) : ℂ) * I by
         push_cast; ring,
       Complex.exp_mul_I]
