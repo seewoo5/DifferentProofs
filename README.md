@@ -96,6 +96,7 @@ tile, and the corners of the tiles at a point — is in
 $\mathrm{PSL}(2, \mathbb{Z}) \cong C_2 * C_3$:
 
 - [Alperin's proof, by ping-pong on the irrational numbers](DifferentProofs/ModularGroup/Alperin.lean)
+- [Using positivity of matrix products](DifferentProofs/ModularGroup/Positivity.lean)
 
 ## Verifying that the proofs prove the same thing
 

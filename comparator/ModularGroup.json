@@ -2,7 +2,8 @@
   "challenge_module": "DifferentProofsChallenge.ModularGroup",
   "solution_module": "DifferentProofs",
   "theorem_names": [
-    "ModularGroupFreeProduct_Alperin"
+    "ModularGroupFreeProduct_Alperin",
+    "ModularGroupFreeProduct_Positivity"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": false
