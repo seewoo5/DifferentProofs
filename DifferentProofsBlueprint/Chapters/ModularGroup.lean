@@ -23,7 +23,9 @@ The modular group $`\mathrm{PSL}(2, \mathbb{Z}) = \mathrm{SL}(2, \mathbb{Z}) / \
 to the free product $`C_2 * C_3` of a cyclic group of order two and a cyclic group of order three.
 :::
 
-First proof is Alperin's, by the ping-pong lemma, following the blog post
+# Alperin's proof by the ping-pong lemma
+
+This proof is Alperin's, by the ping-pong lemma, following the blog post
 [An elementary application of ping-pong lemma](https://chiasme.wordpress.com/2015/03/08/an-elementary-application-of-ping-pong-lemma/).
 The theorem is usually proved through the action of $`\mathrm{PSL}(2, \mathbb{Z})` on the hyperbolic
 plane; R. C. Alperin (Amer. Math. Monthly 100 (1993), 385–386) observed that its action on the

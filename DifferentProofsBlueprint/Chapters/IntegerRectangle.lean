@@ -43,6 +43,11 @@ which has at least one integer side, then the tiled rectangle has at least one i
 pairwise-disjoint interiors.
 :::
 
+# The analytic engine
+%%%
+number := false
+%%%
+
 The first three proofs below are analytic and share one mechanism. To a rectangle $`[a,b] \times [c,d]` attach the
 number $`\int\!\!\int g(x)\,h(y)\,dx\,dy`, which by Fubini factors as
 $`\bigl(\int_a^b g\bigr)\bigl(\int_c^d h\bigr)`. This functional is additive over a tiling because
@@ -64,7 +69,9 @@ $`\bigl(\int_R g\bigr)\bigl(\int_R h\bigr) = 0`, and a product of reals (or comp
 only if a factor does.
 :::
 
-First proof: a complex double integral, de Bruijn's original method.
+# Proof by a complex double integral
+
+This is de Bruijn's original method.
 
 :::theorem "thm:int-rect-complex" (parent := "grp:int-rect") (lean := "IntegerRectangleTheorem_ComplexIntegral") (proofColor := "#fbcfe8")
 A rectangle tiled by rectangles each with an integer side has an integer side.
@@ -79,7 +86,9 @@ transports it to $`R`, and the same criterion reads off an integer side. The com
 what makes the criterion an exact "integer side" statement, with no reflected solutions.
 :::
 
-Second proof: a real double integral (Wagon's specialization of the first).
+# Proof by a real double integral
+
+This is Wagon's specialization of the first proof.
 
 :::theorem "thm:int-rect-real" (parent := "grp:int-rect") (lean := "IntegerRectangleTheorem_RealIntegral") (proofColor := "#fbcfe8")
 A rectangle tiled by rectangles each with an integer side has an integer side.
@@ -95,7 +104,9 @@ which vanishes if and only if $`b - s \in \mathbb{Z}`. The engine {uses "lem:int
 forces an integer side of $`R`.
 :::
 
-Third proof: a checkerboard colouring (Rochberg–Stein), the discretization of the second.
+# Proof by a checkerboard colouring
+
+This proof is due to Rochberg and Stein; it is the discretization of the second.
 
 :::theorem "thm:int-rect-checker" (parent := "grp:int-rect") (lean := "IntegerRectangleTheorem_Checkerboard") (proofColor := "#fbcfe8")
 A rectangle tiled by rectangles each with an integer side has an integer side.
@@ -110,6 +121,11 @@ By the engine {uses "lem:int-rect-engine"}[] so is $`R`. But over $`[s, b]` the 
 to the triangle wave $`\min(r, 1-r)`, with $`r` the fractional part of $`b - s`, which is nonzero
 unless $`b - s \in \mathbb{Z}`; hence $`R` has an integer side.
 :::
+
+# Moving the lines of a tiling
+%%%
+number := false
+%%%
 
 Wagon's fourth, fifth and sixth proofs each build an auxiliary tiling by moving the lines of the
 given one without changing their order, and compare a count or an area over the two tilings. They
@@ -156,7 +172,9 @@ $`R`, because those of the tiling are and do; a tile collapsed to a segment has 
 cell and is discarded.
 :::
 
-Fourth proof: counting squares (Ruzsa, Gilbert). Place $`R` in standard position and translate
+# Proof by counting squares
+
+This proof is due to Ruzsa and Gilbert. Place $`R` in standard position and translate
 every vertical line of the tiling with a noninteger abscissa $`a` to the half-integer line
 $`x = \lfloor a\rfloor + \tfrac12`, and likewise the horizontal lines, the integral lines staying
 put. Here the lattice is based at the lower-left corner of $`R`, which replaces the standard
@@ -206,7 +224,9 @@ the grid coordinates of the far edges of $`R`, and one of the two factors is eve
 both sides equal to half an odd integer, hence an odd number of squares.)
 :::
 
-Fifth proof: polynomials (Douady). With the lattices again based at the lower-left corner of $`R`
+# Proof by polynomials
+
+This proof is due to Douady. With the lattices again based at the lower-left corner of $`R`
 and a parameter $`t`, move a vertical line of the tiling by $`t` when its abscissa is off the
 lattice and a horizontal line by $`t` when its ordinate is, leaving the lattice lines fixed. For
 $`t` smaller than the least gap between the lines of the tiling the moved lines keep their order,
@@ -241,7 +261,9 @@ the moved $`R` is $`(w + t) \times (h + t)` and its area has quadratic coefficie
 contradiction.
 :::
 
-Sixth proof: prime numbers (Robinson). For a prime $`p`, scale the tiling by $`p` and replace every
+# Proof by prime numbers
+
+This proof is due to Robinson. For a prime $`p`, scale the tiling by $`p` and replace every
 tile corner $`(x, y)` of the scaled tiling by $`(\lfloor x\rfloor, \lfloor y\rfloor)`. This moves
 the vertical line $`x = a` to $`x = \lfloor pa\rfloor` and the horizontal line $`y = b` to
 $`y = \lfloor pb\rfloor`, keeping their order, so the rounded tiles tile the rounded rectangle, an
@@ -286,7 +308,9 @@ primes), no side of $`R` can be within $`1/p` of an integer, contradicting the c
 {uses "lem:int-rect-near"}[] for this $`p`.
 :::
 
-Seventh proof: an Eulerian path (Paterson). Let $`\Gamma` be the graph whose vertices are the
+# Proof by an Eulerian path
+
+This proof is due to Paterson. Let $`\Gamma` be the graph whose vertices are the
 corners of the tiles, two of them joined whenever they are the two ends of a horizontal side of a
 tile of integer width, or of a vertical side of a tile of integer height. A tile having a vertex as
 a corner contributes exactly one edge there, so the degree of a vertex is the number of tiles
@@ -359,7 +383,9 @@ abscissa or of the ordinate — of both, if it ends at the opposite corner — w
 width or the height of $`R` is an integer.
 :::
 
-Eighth proof: a bipartite graph, Wagon's variation on the preceding proof. Place $`R` in standard
+# Proof by a bipartite graph
+
+This is Wagon's variation on the seventh proof. Place $`R` in standard
 position, let $`S` be the set of corners of tiles having both coordinates integers, and form the
 bipartite graph on $`S` and the set of tiles that joins each point of $`S` to all the tiles of which
 it is a corner. Its edges are counted in the two possible ways. The formalization builds this
@@ -409,6 +435,11 @@ four tiles {uses "lem:int-rect-local-picture"}[], so this one is another corner 
 on the lattice through the lower-left corner it is an integer width or height away from it.
 :::
 
+# Slicing a tiling
+%%%
+number := false
+%%%
+
 The two inductive proofs that follow treat as immediate the case of a tiling all of whose tiles
 have integer width, or all of whose tiles have integer height. It is settled by slicing the tiling
 along a line, the geometric ingredient of the twelfth proof below.
@@ -438,7 +469,9 @@ tiles whose widths add up to the width of $`R` {uses "lem:int-rect-slice"}[], an
 integers. For heights, transpose the tiling.
 :::
 
-Ninth proof: induction (Raphael Robinson). Call a tile an *H-tile* if it is designated by its
+# Proof by induction
+
+This proof is due to Raphael Robinson. Call a tile an *H-tile* if it is designated by its
 integer width and a *V-tile* if it is designated by its integer height. Cutting every tile into
 unit pieces along its designated side normalizes the tiling: every H-tile is then exactly one unit
 wide and every V-tile exactly one unit tall. The induction runs on the number of H-tiles. Robinson
@@ -524,7 +557,9 @@ H-tiles — the one the staircase was grown from is gone. Its rectangle is one u
 just as tall, so an integer side of it is an integer side of $`R`.
 :::
 
-Tenth proof: induction on reducible links (Richard Bishop and Wagon), Wagon's variation on
+# Proof by induction on reducible links
+
+This proof is due to Richard Bishop and Wagon, and is Wagon's variation on
 Robinson's induction. Call a tile an *H-tile* if it is designated by its integer width and a
 *V-tile* if it is designated by its integer height. A *V-link* is a maximal stretch of a vertical
 line of the tiling that no tile crosses and that no horizontal segment cuts, and an *H-link* is
@@ -593,7 +628,9 @@ the induction hypothesis applies. The three other ways a link can be reducible a
 the mirror image of the tiling, in its transpose, and in the mirror image of its transpose.
 :::
 
-Eleventh proof: a minimal cut-set (Paul Seymour, Bell Communications Research). Form a graph
+# Proof by a minimal cut-set
+
+This proof is due to Paul Seymour (Bell Communications Research). Form a graph
 $`\Gamma`: its vertices are the horizontal segments of the tiling, and its edges are the tiles —
 each tile joins the segment carrying its bottom edge to the segment carrying its top edge — plus
 one exterior edge running around the outside of $`R` from its bottom edge to its top edge.
@@ -701,7 +738,10 @@ still reachable from the bottom, the height of $`R` is an integer {uses "lem:int
 otherwise the width is {uses "lem:int-rect-cut-path"}[].
 :::
 
-Twelfth proof: a sweep line (Bachman–Yannakakis). This one does not use the analytic engine above.
+# Proof by a sweep line
+
+This proof is due to Bachman and Yannakakis. It does not use the analytic engine of the first
+three proofs.
 Instead of an integral it propagates a conserved quantity upward through the tiling, and the only
 geometry it needs is what a horizontal cut of a tiling looks like — the slice lemma of the ninth
 and tenth proofs.
@@ -760,7 +800,9 @@ fractional part of the width of $`R` equals the fractional part of $`f` below $`
 being the theorem — so $`f` is frozen at the top before taking fractional parts.)
 :::
 
-Thirteenth proof: step functions (Hochster–Máté). Take the bottom and left edges of $`R` for the
+# Proof by step functions
+
+This proof is due to Hochster and Máté. Take the bottom and left edges of $`R` for the
 axes, which replaces the standard position, and let $`\Gamma` be the graph whose vertices are the
 points of the x-axis at which some tile has a vertical edge and the points of the y-axis at which
 some tile has a horizontal edge; two vertices on the x-axis are joined when an H-tile spans the
@@ -842,7 +884,9 @@ component are an integer apart, and by {uses "lem:int-rect-step-reach"}[] the wi
 of $`R` is an integer.
 :::
 
-Fourteenth proof: Sperner's lemma (Schmerl). Cut every tile in two along a diagonal and label each
+# Proof by Sperner's lemma
+
+This proof is due to Schmerl. Cut every tile in two along a diagonal and label each
 vertex of the resulting figure by which of its coordinates are integers; a variation of Sperner's
 lemma then makes the number of triangles carrying all three labels odd, and no tile with an
 integer side has such a triangle. Following Mead, whose lemma this is, an edge is called

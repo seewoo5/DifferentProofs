@@ -33,6 +33,11 @@ The natural-number form says that the equation $`p^2 = 2q^2` has no solution in
 natural numbers with $`q \neq 0`.
 :::
 
+# Reduction to natural numbers
+%%%
+number := false
+%%%
+
 :::theorem "thm:sqrt-two-nat-impl-sqrt-two" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwoNat_impl_IrrationalSqrtTwo")
 The natural-number statement {uses "def:sqrt-two-nat"}[] implies the real
 statement {uses "def:sqrt-two"}[].
@@ -46,7 +51,7 @@ so taking absolute values gives a natural-number solution of $`p^2 = 2q^2`
 with $`q = \mathrm{den}(r) \neq 0`.
 :::
 
-First proof is by infinite descent.
+# Proof by infinite descent
 
 :::theorem "thm:sqrt-two-descent" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo_Descent") (proofColor := "#bae6fd")
 $`\sqrt{2}` is irrational.
@@ -61,7 +66,7 @@ induction no solution with $`q \neq 0` exists. The natural-number form depends
 only on the axiom `propext`, which its statement already forces.
 :::
 
-Second proof is by $`2`-adic valuation.
+# Proof by 2-adic valuation
 
 :::theorem "thm:sqrt-two-valuation" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo_Valuation") (proofColor := "#bae6fd")
 $`\sqrt{2}` is irrational.
@@ -74,7 +79,7 @@ $`p^2 = 2q^2`. The left side has even $`2`-adic valuation $`2v_2(p)`, while
 the right side has odd valuation $`1 + 2v_2(q)`, a contradiction.
 :::
 
-Third proof is by Fermat's Last Theorem for exponent $`3`.
+# Proof by Fermat's Last Theorem for exponent 3
 
 :::theorem "thm:sqrt-two-flt" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo_FermatLastTheorem") (proofColor := "#bae6fd")
 $`\sqrt{2}` is irrational.
@@ -91,7 +96,9 @@ Last Theorem for exponent $`3`. See
 [this Math StackExchange answer](https://math.stackexchange.com/a/4438248).
 :::
 
-Fourth proof is by Fermat's theorem that $`1` is not a congruent number.
+# Proof by congruent numbers
+
+This proof uses Fermat's theorem that $`1` is not a congruent number.
 
 :::definition "def:congruent-number" (parent := "grp:sqrt-two") (lean := "IsCongruentNumber")
 A positive rational number $`n` is a *congruent number* if it is the area of a right triangle
@@ -133,7 +140,9 @@ the remark after Theorem 2.1 in Conrad's notes; see also
 [this Math StackExchange answer](https://math.stackexchange.com/a/1332960).
 :::
 
-Fifth proof is constructive: it bounds the distance from $`\sqrt{2}` to every positive rational
+# Constructive proof
+
+This proof is constructive: it bounds the distance from $`\sqrt{2}` to every positive rational
 from below, and the bound does not use the axiom `Classical.choice`. The statement that
 $`\sqrt{2}` is irrational itself does, because the real numbers do, so the bound is proved in an
 ordered commutative ring that need not be $`\mathbb{R}`.

@@ -37,6 +37,11 @@ There are infinitely many prime numbers.
 For any natural number $`n`, there exists a prime number greater than $`n`.
 :::
 
+# Two forms of the statement
+%%%
+number := false
+%%%
+
 :::theorem "thm:inf-primes-iff" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes_iff_InfinitudeOfPrimes'")
 The formulations {uses "def:inf-primes"}[] and {uses "def:inf-primes-large"}[]
 are equivalent.
@@ -47,7 +52,7 @@ Specialize the general characterization of infinite subsets of a locally finite
 linear order to the set of natural primes.
 :::
 
-First proof is by Euclid.
+# Euclid's proof
 
 :::theorem "thm:inf-primes-euclid-prod-primes" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes_Euclid'") (proofColor := "#fed7aa")
 There are infinitely many prime numbers. This proof uses the product of the
@@ -59,6 +64,8 @@ If the set of primes were finite, a prime divisor of one plus their product
 would already lie in the set, and therefore divide both the product and the
 product plus one.
 :::
+
+# Euclid's proof with factorials
 
 A variant of Euclid's proof uses $`n! + 1` instead of the product of all primes.
 
@@ -72,7 +79,9 @@ divide $`n!` and divide $`n! + 1`, hence divide $`1`, impossible; so the primes
 are infinite {uses "def:inf-primes"}[].
 :::
 
-Another variant also uses $`n! + 1`, and depends only on the axiom `propext`, which the statement
+# Constructive proof with factorials
+
+Another variant of Euclid's proof also uses $`n! + 1`, and depends only on the axiom `propext`, which the statement
 already forces.
 
 :::lemma_ "lem:inf-primes-constructive-gt" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Constructive.exists_prime_gt")
@@ -97,7 +106,9 @@ $`\{0, \dots, n - 1\}`, so by {uses "lem:inf-primes-constructive-gt"}[] the set 
 finite {uses "def:inf-primes"}[].
 :::
 
-Second proof is by Goldbach, using Fermat numbers $`F_n = 2^{2^n} + 1` and their pairwise coprimality.
+# Goldbach's proof
+
+This proof is by Goldbach, using Fermat numbers $`F_n = 2^{2^n} + 1` and their pairwise coprimality.
 
 :::definition "def:fermat-number" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Goldbach.Fermat")
 The $`n`-th Fermat number is $`F_n = 2^{2^n} + 1`.
@@ -162,7 +173,9 @@ Each Fermat number has a prime divisor. Pairwise coprimality
 distinct, producing infinitely many primes.
 :::
 
-Third proof is by Euler, using the divergence of the harmonic series and the Euler product formula.
+# Euler's proof
+
+This proof is by Euler, using the divergence of the harmonic series and the Euler product formula.
 
 :::theorem "thm:harmonic-unbounded" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Euler.harmonic_unbounded")
 The harmonic series is unbounded.
@@ -194,7 +207,9 @@ would be fixed. But the product over primes below a sufficiently large bound
 {uses "thm:harmonic-unbounded"}[], a contradiction.
 :::
 
-Fourth proof is by Saidak, using the sequence $`a_0 = 2` and $`a_{n+1} = a_n(a_n+1)`.
+# Saidak's proof
+
+This proof is by Saidak, using the sequence $`a_0 = 2` and $`a_{n+1} = a_n(a_n+1)`.
 
 :::definition "def:saidak-sequence" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Saidak.a")
 Saidak's sequence is defined by $`a_0 = 2` and
@@ -231,7 +246,9 @@ $`a_n` would be bounded by that finite set, contradicting the previous lemma
 {uses "lem:saidak-primeFactors-card"}[] for large $`n`.
 :::
 
-Fifth proof is by Wunderlich, using Fibonacci numbers, their coprimality, and the fact that $`F_{37}` has three distinct prime factors.
+# Wunderlich's proof
+
+This proof is by Wunderlich, using Fibonacci numbers, their coprimality, and the fact that $`F_{37}` has three distinct prime factors.
 
 :::lemma_ "lem:fib-37-factorization" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Wunderlich.fib_37")
 The Fibonacci number $`F_{37}` factors as $`73 \cdot 149 \cdot 2221`.
@@ -271,7 +288,9 @@ distinct prime factors {uses "lem:fib-37-factorization"}[], contradicting the
 finite counting bound.
 :::
 
-The sixth proof uses Mersenne numbers: a prime divisor of $`2^p - 1` is larger than $`p`.
+# Proof by Mersenne numbers
+
+This proof uses Mersenne numbers: a prime divisor of $`2^p - 1` is larger than $`p`.
 
 :::lemma_ "lem:prime-dvd-mersenne" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Mersenne.lt_of_prime_dvd_mersenne")
 If $`q` is prime and divides $`2^p - 1` for a prime $`p`, then $`p < q`.
@@ -295,7 +314,9 @@ than $`1`, so it has a prime divisor $`q`. By
 $`p`.
 :::
 
-The seventh set of proofs shows a stronger result: there are infinitely many primes in certain congruence classes.
+# Proof by primes congruent to 1 modulo 4
+
+This proof shows a stronger result: there are infinitely many primes congruent to $`1` modulo $`4`.
 
 :::theorem "thm:inf-primes-cong-one-four" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes_cong_one_four")
 There are infinitely many primes congruent to $`1` modulo $`4`.
@@ -315,6 +336,10 @@ There are infinitely many prime numbers.
 :::proof "thm:inf-primes-from-one-four"
 This follows from {uses "thm:inf-primes-cong-one-four"}[].
 :::
+
+# Proof by primes congruent to 3 modulo 4
+
+This proof shows a stronger result: there are infinitely many primes congruent to $`3` modulo $`4`.
 
 :::lemma_ "lem:nat-three-mod-four-div-of-prime-three-mod-four" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Dirichlet.nat_three_mod_four_div_of_prime_three_mod_four")
 If a natural number is congruent to $`3` modulo $`4`, then it has a prime factor that is congruent to $`3` modulo $`4`.
@@ -343,7 +368,9 @@ There are infinitely many prime numbers.
 This follows from {uses "thm:inf-primes-cong-three-four"}[].
 :::
 
-The eighth proof combines the Euler product for $`\zeta(2)` with the irrationality of $`\pi^2`.
+# Proof by the irrationality of π²
+
+This proof combines the Euler product for $`\zeta(2)` with the irrationality of $`\pi^2`.
 
 :::theorem "thm:irrational-pi-sq" (parent := "grp:inf-primes") (lean := "irrational_pi_sq")
 Niven's theorem: $`\pi^2` is irrational.
@@ -376,7 +403,9 @@ rational numbers, hence as a rational number. But $`\zeta(2) = \pi^2/6` and $`\p
 irrational {uses "thm:irrational-pi-sq"}[], a contradiction.
 :::
 
-The ninth proof is by Erdős, who counts the integers up to $`n` by writing each of them as a
+# Erdős's proof
+
+This proof is by Erdős, who counts the integers up to $`n` by writing each of them as a
 square times a squarefree number.
 
 :::lemma_ "lem:erdos-counting-bound" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Erdos.le_two_pow_primeCounting_mul_sqrt")
@@ -413,7 +442,9 @@ If there were only $`k` primes, then $`\pi(n) \le k` for every $`n`, and $`n = 4
 contradict $`n \le 4^{\pi(n)}`.
 :::
 
-The tenth proof, an argument of Chaitin presented in Topic 9 of Schöning and Pruim's Gems of
+# Chaitin's proof by Kolmogorov complexity
+
+This proof, an argument of Chaitin presented in Topic 9 of Schöning and Pruim's Gems of
 Theoretical Computer Science, uses Kolmogorov complexity: if there were only finitely many primes,
 every number would have a description much shorter than its length.
 
