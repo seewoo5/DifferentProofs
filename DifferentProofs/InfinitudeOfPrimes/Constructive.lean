@@ -25,9 +25,10 @@ lemmas used there, which reach `Classical.choice`, are replaced:
 For the same reason the file avoids `lia`. It also avoids `omega` and the coercion of an `Equiv` to
 a function, which reach `Quot.sound`, and uses the fields `toFun` and `invFun` of the `Equiv`
 directly.
-Strong induction is `Nat.strongRec`, which recurses structurally: from Lean v4.37 core's
-`WellFounded.fix`, and with it `Nat.strong_induction_on`, uses `Classical.choice`
-([lean4#14892](https://github.com/leanprover/lean4/pull/14892)).
+Strong induction is `Nat.strongRec`. Lean compiles its recursion with `WellFounded.Nat.fix`, which
+is `Nat.rec` on a fuel bound and uses no axioms. From Lean v4.37 the general `WellFounded.fix`
+uses `Classical.choice` ([lean4#14892](https://github.com/leanprover/lean4/pull/14892)), and
+`Nat.strong_induction_on` is built on it.
 -/
 
 @[expose] public section

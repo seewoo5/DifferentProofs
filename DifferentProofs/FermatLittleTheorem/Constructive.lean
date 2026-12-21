@@ -27,9 +27,10 @@ mathlib is proved here:
   `ℤ` instead of in `ZMod p`.
 
 For the same reason the file avoids `lia` and `omega`, and does strong induction with
-`Nat.strongRec`, which recurses structurally: from Lean v4.37 core's `WellFounded.fix`, and with it
-`Nat.strong_induction_on`, uses `Classical.choice`
-([lean4#14892](https://github.com/leanprover/lean4/pull/14892)).
+`Nat.strongRec`. Lean compiles its recursion with `WellFounded.Nat.fix`, which is `Nat.rec` on a
+fuel bound and uses no axioms. From Lean v4.37 the general `WellFounded.fix` uses
+`Classical.choice` ([lean4#14892](https://github.com/leanprover/lean4/pull/14892)), and
+`Nat.strong_induction_on` is built on it.
 -/
 
 @[expose] public section
