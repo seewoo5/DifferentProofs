@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import DifferentProofsForMathlib.Algebra.Order.Floor.Ring
 public import DifferentProofsForMathlib.Analysis.Complex.Periodic

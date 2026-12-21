@@ -193,7 +193,7 @@ theorem _root_.IntegerRectangle.IsTiling.normalized (hT : IsTiling R T)
     fun p hp ↦ piece_height_of_not_isHTile hp p.2⟩
   refine isTiling_of_toSetIoc hT.x₀_lt_x₁ hT.y₀_lt_y₁
     (fun p ↦ piece_nondegenerate (hT.nondegenerate p.1) p.2)
-    (fun p ↦ (piece_subset (hsides p.1) (hT.nondegenerate p.1) p.2.2).trans (hT.tile_subset p.1))
+    (fun p ↦ (piece_subset (hsides p.1) (hT.nondegenerate p.1) p.2.isLt).trans (hT.tile_subset p.1))
     (fun p q hpq ↦ ?_) fun z hz ↦ ?_
   · obtain ⟨p₁, p₂⟩ := p
     obtain ⟨q₁, q₂⟩ := q
@@ -202,8 +202,8 @@ theorem _root_.IntegerRectangle.IsTiling.normalized (hT : IsTiling R T)
     · subst heq
       exact piece_disjoint fun hcon ↦ hpq (congrArg _ (Fin.val_injective hcon))
     · exact (hT.pairwiseDisjoint_toSetIoc hne).mono
-        (piece_subset_toSetIoc (hsides p₁) (hT.nondegenerate p₁) p₂.2)
-        (piece_subset_toSetIoc (hsides q₁) (hT.nondegenerate q₁) q₂.2)
+        (piece_subset_toSetIoc (hsides p₁) (hT.nondegenerate p₁) p₂.isLt)
+        (piece_subset_toSetIoc (hsides q₁) (hT.nondegenerate q₁) q₂.isLt)
   · obtain ⟨x, y⟩ := z
     obtain ⟨i, hi, -⟩ := hT.existsUnique_toSetIoc hz
     obtain ⟨j, hj, hmem⟩ := exists_mem_piece (hsides i) (hT.nondegenerate i) hi
@@ -513,7 +513,7 @@ theorem exists_normalized_cut (hn : Normalized R T H) (hs : Strip R T H R.y₀ R
       Normalized (cutRect R hRx.le) T' H' ∧ Nat.card {p // H' p} < Nat.card {i // H i} := by
   classical
   refine ⟨{p : ι × Bool // (cutPiece (T p.1) (cutAt T c p.1) p.2).Nondegenerate}, inferInstance,
-    prune fun p : ι × Bool ↦ cutPiece (T p.1) (cutAt T c p.1) p.2, fun p ↦ H p.1.1,
+    prune fun p : ι × Bool ↦ cutPiece (T p.1) (cutAt T c p.1) p.2, fun p ↦ H p.val.1,
     ⟨isTiling_cut hn hs hRx, ?_, ?_⟩, ?_⟩
   · rintro ⟨⟨j, b⟩, hprop⟩ hj
     have hne := width_ne_zero_iff.mp hprop.1
@@ -524,7 +524,7 @@ theorem exists_normalized_cut (hn : Normalized R T H) (hs : Strip R T H R.y₀ R
       hn.height_one j hj
   · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
     refine Fintype.card_lt_of_injective_of_notMem
-      (fun p ↦ (⟨p.1.1.1, p.2⟩ : {i // H i})) (fun p q hpq ↦ ?_) (b := ⟨k, hk⟩) ?_
+      (fun p ↦ (⟨p.val.val.1, p.property⟩ : {i // H i})) (fun p q hpq ↦ ?_) (b := ⟨k, hk⟩) ?_
     · obtain ⟨⟨⟨j, b⟩, hprop⟩, hH⟩ := p
       obtain ⟨⟨⟨j', b'⟩, hprop'⟩, hH'⟩ := q
       have hjj : j = j' := congrArg Subtype.val hpq

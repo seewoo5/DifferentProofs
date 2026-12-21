@@ -93,7 +93,7 @@ lemma hasSum_eta {z : ℂ} (hz : 0 < z.im) :
   have hq := Periodic.norm_qParam_lt_one one_pos hz
   (eulerFunction_eq_tprod hq ▸ (hasSum_eulerFunction_pentagonal hq).mul_left _).congr_fun fun k ↦ by
     rw [Int.cast_negOnePow, mul_left_comm, Periodic.qParam, Periodic.qParam, ofReal_ofNat,
-      ofReal_one, ← exp_nat_mul, ← exp_add]
+      ofReal_one, ← exp_natCast_mul, ← exp_add]
     congr 2
     linear_combination -π * I * z *
       (mod_cast two_mul_natCast_pentagonal k : (2 * pentagonal k : ℂ) = k * (3 * k - 1))
@@ -107,7 +107,7 @@ lemma eta_eq_tsum {z : ℂ} (hz : 0 < z.im) :
   have h := congr(cexp (π * I * z / 12) *
     $(tsum_exp_neg_quadratic (by norm_num [hz] : 0 < (-3 * I * z).re) (I * (1 - z) / 2)))
   rw [← tsum_mul_left, mul_left_comm (cexp _), ← tsum_mul_left] at h
-  grind [I_sq, zero_im, =_ exp_add, =_ exp_int_mul, exp_pi_mul_I, (hasSum_eta hz).tsum_eq]
+  grind [I_sq, zero_im, =_ exp_add, =_ exp_intCast_mul, exp_pi_mul_I, (hasSum_eta hz).tsum_eq]
 
 /-- The twisted series of `eta_eq_tsum` is `√3 η`: split `n` modulo `3`; the classes `3j` and
 `3j + 1` both give the pentagonal series of `η` (the second after `j ↦ -j`), with factors
@@ -117,9 +117,9 @@ lemma tsum_twisted {w : ℂ} (hw : 0 < w.im) :
     ∑' n : ℤ, cexp (-π * I * (2 * n - 1) / 6) * cexp (π * I * w * (2 * n - 1) ^ 2 / 12) =
       √3 * η w := by
   rw [tsum_int_eq_add_add ?_, (((hasSum_eta hw).mul_left (cexp (π / 6 * I))).congr_fun fun j ↦ by
-      push_cast [← exp_neg_pi_mul_I, ← exp_int_mul, ← exp_add]; ring_nf).tsum_eq,
+      push_cast [← exp_neg_pi_mul_I, ← exp_intCast_mul, ← exp_add]; ring_nf).tsum_eq,
     ← tsum_comp_neg, (((hasSum_eta hw).mul_left (cexp (-(π / 6) * I))).congr_fun fun j ↦ by
-      push_cast [← exp_pi_mul_I, ← exp_int_mul, ← exp_add]; ring_nf).tsum_eq,
+      push_cast [← exp_pi_mul_I, ← exp_intCast_mul, ← exp_add]; ring_nf).tsum_eq,
     self_eq_neg.mp <| ((Equiv.subLeft (-1)).tsum_eq _).symm.trans <| (tsum_congr fun j ↦ by
       push_cast [Equiv.subLeft_apply, ← exp_add, ← exp_add_pi_mul_I, exp_eq_exp_iff_exists_int]
       exact ⟨j, by ring⟩).trans tsum_neg]
@@ -140,7 +140,8 @@ lemma eta_neg_one_div_pow {z : ℂ} (hz : 0 < z.im) :
 mathlib's `ModularForm.discriminant_S_invariant`, whose proof uses `ζ(2) = π² / 6`. -/
 lemma discriminant_slash_S : (discriminant ∣[(12 : ℤ)] ModularGroup.S) = discriminant := by
   ext z
-  simp only [slash_S_apply, discriminant, ← one_div, div_neg_eq_neg_div', eta_neg_one_div_pow z.2]
+  simp only [slash_S_apply, discriminant, ← one_div, div_neg_eq_neg_div',
+    eta_neg_one_div_pow z.coe_im_pos]
   field [z.ne_zero]
 
 /-- `Δ` as a cusp form of weight `12`. This is mathlib's `CuspForm.discriminant`, rebuilt on
@@ -149,8 +150,9 @@ noncomputable def discriminantCuspForm : CuspForm 𝒮ℒ 12 where
   toFun := discriminant
   slash_action_eq' := fun _ ⟨γ, hγ⟩ ↦
     hγ ▸ slash_action_generators_SL2Z discriminant_slash_S discriminant_T_invariant γ
-  holo' z := ((differentiableAt_eta_of_mem_upperHalfPlaneSet z.2).pow 24).mdifferentiableAt.comp z
-    (mdifferentiable_coe z)
+  holo' z :=
+    ((differentiableAt_eta_of_mem_upperHalfPlaneSet z.coe_im_pos).pow 24).mdifferentiableAt.comp z
+      (mdifferentiable_coe z)
   zero_at_cusps' hc := (OnePoint.isZeroAt_iff_forall_SL2Z hc).mpr fun γ _ ↦
     (slash_action_generators_SL2Z discriminant_slash_S discriminant_T_invariant γ).symm ▸
       discriminant_isZeroAtImInfty

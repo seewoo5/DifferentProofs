@@ -75,30 +75,30 @@ def left {y : ℝ} (hy : y ∈ gridY R T) : vertices R T :=
 H-tile spans the interval between them, and two vertices on its left edge when a V-tile does. -/
 def graph (R : Rectangle) (T : ι → Rectangle) : SimpleGraph (vertices R T) :=
   SimpleGraph.fromRel fun p q ↦ ∃ i,
-    ((T i).IsHTile ∧ p.1 = ((T i).x₀, R.y₀) ∧ q.1 = ((T i).x₁, R.y₀)) ∨
-      ((T i).IsVTile ∧ p.1 = (R.x₀, (T i).y₀) ∧ q.1 = (R.x₀, (T i).y₁))
+    ((T i).IsHTile ∧ p.val = ((T i).x₀, R.y₀) ∧ q.val = ((T i).x₁, R.y₀)) ∨
+      ((T i).IsVTile ∧ p.val = (R.x₀, (T i).y₀) ∧ q.val = (R.x₀, (T i).y₁))
 
 /-- The edge of `Γ` spanned by an H-tile. -/
 private lemma adj_bot (hT : IsTiling R T) {i : ι} (h : (T i).IsHTile) :
     (graph R T).Adj (bot (tile_x₀_mem_gridX i)) (bot (tile_x₁_mem_gridX i)) :=
-  ⟨ne_of_apply_ne (·.1.1) (hT.tile_x₀_lt_x₁ i).ne, .inl ⟨i, .inl ⟨h, rfl, rfl⟩⟩⟩
+  ⟨ne_of_apply_ne (·.val.1) (hT.tile_x₀_lt_x₁ i).ne, .inl ⟨i, .inl ⟨h, rfl, rfl⟩⟩⟩
 
 /-- The edge of `Γ` spanned by a V-tile. -/
 private lemma adj_left (hT : IsTiling R T) {i : ι} (h : (T i).IsVTile) :
     (graph R T).Adj (left (tile_y₀_mem_gridY i)) (left (tile_y₁_mem_gridY i)) :=
-  ⟨ne_of_apply_ne (·.1.2) (hT.tile_y₀_lt_y₁ i).ne, .inl ⟨i, .inr ⟨h, rfl, rfl⟩⟩⟩
+  ⟨ne_of_apply_ne (·.val.2) (hT.tile_y₀_lt_y₁ i).ne, .inl ⟨i, .inr ⟨h, rfl, rfl⟩⟩⟩
 
 /-- **The edges of `Γ` have integer length.** Joined vertices differ by a vector with integer
 entries: an H-tile spans an interval of integer length along the bottom edge, and a V-tile along
 the left edge. -/
 lemma fract_eq_of_adj {p q : vertices R T} (h : (graph R T).Adj p q) :
-    Int.fract p.1.1 = Int.fract q.1.1 ∧ Int.fract p.1.2 = Int.fract q.1.2 := by
+    Int.fract p.val.1 = Int.fract q.val.1 ∧ Int.fract p.val.2 = Int.fract q.val.2 := by
   obtain ⟨-, ⟨i, ⟨hi, hp, hq⟩ | ⟨hi, hp, hq⟩⟩ | ⟨i, ⟨hi, hp, hq⟩ | ⟨hi, hp, hq⟩⟩⟩ := h <;>
     simp only [hp, hq, Int.fract_eq_fract.mpr hi, and_self]
 
 /-- A walk in `Γ` moves by a vector with integer entries. -/
 lemma fract_eq_of_reachable {p q : vertices R T} (h : (graph R T).Reachable p q) :
-    Int.fract p.1.1 = Int.fract q.1.1 ∧ Int.fract p.1.2 = Int.fract q.1.2 :=
+    Int.fract p.val.1 = Int.fract q.val.1 ∧ Int.fract p.val.2 = Int.fract q.val.2 :=
   ((SimpleGraph.reachable_iff_reflTransGen p q).mp h).rec ⟨rfl, rfl⟩ fun _ hbc ih ↦
     ⟨ih.1.trans (fract_eq_of_adj hbc).1, ih.2.trans (fract_eq_of_adj hbc).2⟩
 

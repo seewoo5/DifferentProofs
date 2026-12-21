@@ -136,7 +136,7 @@ the remark after Theorem 2.1 in Conrad's notes; see also
 Fifth proof is constructive: it bounds the distance from $`\sqrt{2}` to every positive rational
 from below, and the bound does not use the axiom `Classical.choice`. The statement that
 $`\sqrt{2}` is irrational itself does, because the real numbers do, so the bound is proved in an
-ordered field that need not be $`\mathbb{R}`.
+ordered commutative ring that need not be $`\mathbb{R}`.
 
 :::lemma_ "lem:sqrt-two-constructive-val" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo.Constructive.sq_ne_two_mul_sq")
 For positive integers $`a` and $`b`, we have $`a^2 \neq 2b^2`.
@@ -158,22 +158,29 @@ Suppose that $`p^2 = 2q^2`. If $`q` is positive, then so is $`p`, and this contr
 {uses "lem:sqrt-two-constructive-val"}[].
 :::
 
-:::theorem "thm:sqrt-two-constructive-apart" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two")
-Let $`K` be a partially ordered field in which $`0 < Q` and $`0 < yQ` imply $`0 < y`, and let
-$`s \in K` satisfy $`s \geq 0` and $`s^2 = 2`. For positive integers $`a` and $`b`, either
-$`\frac{1}{3b^2} < s - \frac{a}{b}` or $`\frac{1}{3b^2} < \frac{a}{b} - s`. The proof does not use
-`Classical.choice`.
+:::theorem "thm:sqrt-two-constructive-apart" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo.Constructive.apart_of_mul_eq, IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two")
+Let $`R` be a partially ordered commutative ring in which $`0 < Q` and $`0 < yQ` imply $`0 < y`,
+and let $`s \in R` satisfy $`s \geq 0` and $`s^2 = 2`. Let $`a` and $`b` be positive integers, and
+let $`x, c \in R` satisfy $`xb = a` and $`3b^2 c = 1`. Then $`c < s - x` or $`c < x - s`. In a
+field this says that $`\frac{1}{3b^2} < s - \frac{a}{b}` or $`\frac{1}{3b^2} < \frac{a}{b} - s`.
+The proof does not use `Classical.choice`. The form in a field does, because from Lean v4.37
+every statement about a field does.
 :::
 
 :::proof "thm:sqrt-two-constructive-apart"
-Write $`x = a/b`. Since $`x` is positive and $`s` is nonnegative, $`s + x` is positive, so we can
-divide by it. Since $`s^2 = 2`, we have $`(s - x) \cdot b^2 (s + x) = 2b^2 - a^2`, which is a nonzero
-integer by {uses "lem:sqrt-two-constructive-val"}[]. Also $`s < 3/2`, as $`(3 - 2s)(3 + 2s) = 1`.
-We split on whether $`2a \leq 3b`, which is a question about natural numbers. The order on $`K` is
-not assumed to be total or decidable, so the proof cannot compare $`a/b` with an element of $`K`
-such as $`3 - s`. If $`2a \leq 3b`, then $`s + x < 3`, and so, with the sign of $`2b^2 - a^2`,
-$`\pm (s - x) = \frac{|2b^2 - a^2|}{b^2 (s + x)} \geq \frac{1}{b^2 (s + x)} > \frac{1}{3b^2}`.
-If $`3b < 2a`, then $`x - s > x - \frac{3}{2} \geq \frac{1}{2b} \geq \frac{1}{3b^2}`.
+Write $`P = s + x`. Since $`xb = a` is positive, so is $`x`, and since $`s` is nonnegative, $`P` is
+positive. Since $`s^2 = 2`, we have $`(s - x) \cdot b^2 P = 2b^2 - a^2`, which is a nonzero integer
+by {uses "lem:sqrt-two-constructive-val"}[]. Also $`2s < 3`, as $`(3 - 2s)(3 + 2s) = 1`. In each
+case below we find $`y`, either $`s - x` or $`x - s`, and a positive $`Q \in R` with
+$`(y - c) Q > 0`, so that $`c < y` by the hypothesis on $`R`. We split on whether $`2a \leq 3b`,
+which is a question about natural numbers. The order on $`R` is not assumed to be total or
+decidable, so the proof cannot compare $`x` with an element of $`R` such as $`3 - s`. If
+$`2a \leq 3b`, then $`P < 3`, as $`(3 - P) \cdot 2b = (3 - 2s) b + (3b - 2a)`. Let
+$`y = \pm (s - x)`, with the sign of $`2b^2 - a^2`, so that $`y b^2 P = n` for a positive integer
+$`n`. Then $`(y - c) \cdot 3b^2 P = 3n - P > 0`. In a field, this is the chain of inequalities
+$`y = \frac{n}{b^2 P} \geq \frac{1}{b^2 P} > \frac{1}{3b^2}`. If $`3b < 2a`, then
+$`6ab \geq 9b^2 + 2`, so $`(x - s - c) \cdot 6b^2 = 6ab - 6sb^2 - 2 \geq (3 - 2s) \cdot 3b^2 > 0`.
+In a field, this is $`x - s > x - \frac{3}{2} \geq \frac{1}{2b} \geq \frac{1}{3b^2}`.
 This is the proof in the section "Constructive proof" of
 [Wikipedia's article on the square root of 2](https://en.wikipedia.org/wiki/Square_root_of_2#Constructive_proof),
 as discussed in [this Math StackExchange question](https://math.stackexchange.com/q/1589603).
@@ -186,6 +193,6 @@ $`\sqrt{2}` is irrational.
 :::proof "thm:sqrt-two-constructive"
 This proof establishes the irrationality of $`\sqrt{2}` {uses "def:sqrt-two"}[]
 directly, without the natural-number reduction.
-By {uses "thm:sqrt-two-constructive-apart"}[] with $`K = \mathbb{R}` and $`s = \sqrt{2}`, a positive
+By {uses "thm:sqrt-two-constructive-apart"}[] with $`R = \mathbb{R}` and $`s = \sqrt{2}`, a positive
 rational $`a/b` satisfies $`|\sqrt{2} - a/b| \geq \frac{1}{3b^2} > 0`, so it is not $`\sqrt{2}`.
 :::

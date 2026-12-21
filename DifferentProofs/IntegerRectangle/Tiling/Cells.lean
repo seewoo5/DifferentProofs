@@ -277,7 +277,7 @@ theorem IsTiling.eq_of_mem_cell (hT : IsTiling R T) {sx sy : Bool} {x y : ℝ} {
 
 /-- The nondegenerate members of a family of rectangles, reindexed by the indices that carry
 one. -/
-def prune (T : ι → Rectangle) (i : {i : ι // (T i).Nondegenerate}) : Rectangle := T i.1
+def prune (T : ι → Rectangle) (i : {i : ι // (T i).Nondegenerate}) : Rectangle := T i.val
 
 /-- Pruning a family does not change the sum of a quantity that degenerate rectangles do not
 carry, such as their area. -/
@@ -296,7 +296,7 @@ theorem isTiling_prune_of_toSetIoc (hx : R.x₀ < R.x₁) (hy : R.y₀ < R.y₁)
     (hsub : ∀ i, (T i).toSet ⊆ R.toSet)
     (hdisj : Pairwise (Function.onFun Disjoint fun i ↦ (T i).toSetIoc))
     (hcover : R.toSetIoc ⊆ ⋃ i, (T i).toSetIoc) : IsTiling R (prune T) := by
-  refine isTiling_of_toSetIoc hx hy (fun i ↦ i.2) (fun i ↦ hsub i.1)
+  refine isTiling_of_toSetIoc hx hy (fun i ↦ i.property) (fun i ↦ hsub i.val)
     (fun i j hij ↦ hdisj (Subtype.coe_ne_coe.mpr hij)) fun z hz ↦ ?_
   obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hcover hz)
   exact Set.mem_iUnion.mpr ⟨⟨i, hi.1.1.trans_le hi.1.2, hi.2.1.trans_le hi.2.2⟩, hi⟩
