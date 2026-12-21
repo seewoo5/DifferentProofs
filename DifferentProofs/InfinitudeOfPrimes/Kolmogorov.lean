@@ -33,7 +33,8 @@ rebuilds `n` from a description `d` gives `K(n) ≤ log₂ (d + 1) + c`
   binary digits and `K(n) ≥ L`. Each exponent is then at most `L ≤ 2 ^ j - 2`, so the
   description has fewer than `j * 2 ^ k` bits, and `K(n) < j * 2 ^ k + c = L`.
 * The program that rebuilds `n` is `unfactor ps`, where `ps` lists the primes; it is primitive
-  recursive (`primrec_unfactor`), and `unfactor_map` says that it inverts the factorization.
+  recursive (`primrec_unfactor`), and `unfactor_map_factorization` says that it inverts the
+  factorization.
 * The exponents are coded by mathlib's `Encodable (List ℕ)`, then written in binary. This code
   has length `O(2 ^ k · log log n)` (`encode_add_two_le`), not the `O(k log log n)` of a careful
   code. Since `k` is fixed, it is still `O(log log n)`, which is all the argument needs.
@@ -77,6 +78,14 @@ theorem unfactor_map (ps : List ℕ) (f : ℕ → ℕ) :
     simp only [List.map_cons, List.foldl_cons, List.tail_cons, List.headI_cons, ih, mul_assoc,
       List.prod_cons, implies_true]
 
+/-- A nonzero `n` is rebuilt from its exponents at the elements of a finite set `s` that contains
+its prime factors: the elements of `s` that do not divide `n` have exponent `0`. -/
+theorem unfactor_map_factorization {s : Finset ℕ} {n : ℕ} (hn : n ≠ 0)
+    (hs : n.primeFactors ⊆ s) : unfactor s.toList (s.toList.map n.factorization) = n := by
+  rw [unfactor_map, Finset.prod_map_toList, ← Finsupp.prod_of_support_subset _
+    (Nat.support_factorization n ▸ hs) _ fun _ _ ↦ pow_zero _,
+    Nat.prod_factorization_pow_eq_self hn]
+
 /-- A list of `k` numbers, each at most `B - 2`, has a code at most `B ^ 2 ^ k - 2`. The code of
 `e :: es` is `Nat.pair e (encode es) + 1`, so each entry at most squares the bound. -/
 theorem encode_add_two_le {B : ℕ} (hB : 2 ≤ B) {es : List ℕ} (hes : ∀ e ∈ es, e + 2 ≤ B) :
@@ -118,12 +127,9 @@ theorem InfinitudeOfPrimes_Kolmogorov : InfinitudeOfPrimes := fun hfin ↦ by
   obtain ⟨n, hn, hn', hK⟩ := exists_le_complexity universal (j * 2 ^ k + c)
   have hn0 : n ≠ 0 := (Nat.two_pow_pos _).trans_le hn |>.ne'
   -- The exponents of `n` describe `n`.
-  have hrebuild : unfactor ps (ps.map n.factorization) = n := by
-    rw [unfactor_map, Finset.prod_map_toList,
-      ← Finsupp.prod_of_support_subset _ (fun p hp ↦ ?_) _ fun _ _ ↦ pow_zero _,
-      Nat.prod_factorization_pow_eq_self hn0]
-    rw [Nat.support_factorization] at hp
-    exact hfin.mem_toFinset.2 (Nat.prime_of_mem_primeFactors hp)
+  have hrebuild : unfactor ps (ps.map n.factorization) = n :=
+    unfactor_map_factorization hn0 fun p hp ↦
+      hfin.mem_toFinset.2 (Nat.prime_of_mem_primeFactors hp)
   -- Each exponent is at most `L ≤ 2 ^ j - 2`, since `2 ^ nᵢ ≤ pᵢ ^ nᵢ ≤ n < 2 ^ (L + 1)`.
   have hexp : ∀ p ∈ ps, n.factorization p + 2 ≤ 2 ^ j := by
     intro p hp

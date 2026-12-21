@@ -483,6 +483,18 @@ $`f(p_1), \dots, f(p_k)` to $`p_1^{f(p_1)} \cdots p_k^{f(p_k)}`.
 Induction on the list of primes.
 :::
 
+:::lemma_ "lem:kolmogorov-unfactor-factorization" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.unfactor_map_factorization")
+Let $`n \ne 0`, and let $`p_1, \dots, p_k` be distinct numbers among which are all the prime
+factors of $`n`. If $`n_i` is the exponent of $`p_i` in $`n`, then
+{uses "def:kolmogorov-unfactor"}[] sends $`n_1, \dots, n_k` to $`n`.
+:::
+
+:::proof "lem:kolmogorov-unfactor-factorization"
+By {uses "lem:kolmogorov-unfactor-map"}[], the result is $`p_1^{n_1} \cdots p_k^{n_k}`. This is
+the prime factorization of $`n`, with an extra factor $`p_i^0 = 1` for each $`p_i` that does not
+divide $`n`.
+:::
+
 :::lemma_ "lem:kolmogorov-encode-bound" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.encode_add_two_le")
 If $`B \ge 2` and $`n_1, \dots, n_k \le B - 2`, then the code of the list $`[n_1, \dots, n_k]` is at
 most $`B^{2^k} - 2`.
@@ -506,9 +518,9 @@ $`K_U(\mathrm{unfactor}(l)) \le \lfloor \log_2(\#l + 1) \rfloor + c` for every l
 {uses "lem:kolmogorov-invariance"}[]. Let $`j = 2k + c + 2`. Then
 $`2^j = 2^k \cdot 2^{k + c + 2} \ge 2^k \cdot 2(k + c + 2) = j 2^k + (c + 2) 2^k`, so
 $`L = j 2^k + c` satisfies $`L + 2 \le 2^j`. Take $`n` with $`2^L \le n < 2^{L+1}` and
-$`K_U(n) \ge L` {uses "lem:kolmogorov-incompressible"}[]. By unique factorization,
+$`K_U(n) \ge L` {uses "lem:kolmogorov-incompressible"}[]. Since the $`p_i` are all the primes,
 $`n = \mathrm{unfactor}(l)` for the list $`l` of the exponents $`n_i` of $`p_i` in $`n`
-{uses "lem:kolmogorov-unfactor-map"}[]. Each exponent satisfies
+{uses "lem:kolmogorov-unfactor-factorization"}[]. Each exponent satisfies
 $`2^{n_i} \le p_i^{n_i} \le n < 2^{L+1}`, so $`n_i \le L \le 2^j - 2`, and therefore
 $`\#l + 2 \le 2^{j 2^k}` {uses "lem:kolmogorov-encode-bound"}[]. Then
 $`\lfloor \log_2(\#l + 1) \rfloor < j 2^k`, so $`K_U(n) < j 2^k + c = L`, a contradiction.
