@@ -247,7 +247,7 @@ lemma finrank_ker_incMatrix_transpose [Fintype W] [Fintype E] (lab : D → W)
   have h₁ := LinearMap.finrank_range_add_finrank_ker (M.incMatrix lab)ᵀ.mulVecLin
   have h₂ := M.finrank_range_incMatrix lab h
   have h₃ : (M.incMatrix lab)ᵀ.rank = (M.incMatrix lab).rank := rank_transpose _
-  rw [Matrix.rank, Matrix.rank] at h₃
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin] at h₃
   rw [Module.finrank_fintype_fun_eq_card] at h₁
   lia
 
@@ -531,7 +531,7 @@ theorem isCycle_of_minimal (lab : D → W) {C : Set E}
   refine of_cycle p.length (fun k ↦ p.getVert k)
     (fun k ↦ if (k : ℕ) < p.length then ep k else M.edge d₀) ?_ ?_ ?_ ?_
   · intro a b hab
-    exact Fin.ext (hinj _ _ (Nat.lt_succ_iff.mp a.2) (Nat.lt_succ_iff.mp b.2) hab)
+    exact Fin.ext (hinj _ _ (Nat.lt_succ_iff.mp a.isLt) (Nat.lt_succ_iff.mp b.isLt) hab)
   · intro a b hab
     simp only at hab
     split_ifs at hab with ha hb hb
@@ -550,7 +550,7 @@ theorem isCycle_of_minimal (lab : D → W) {C : Set E}
     · rw [Fin.val_add_one_of_lt (Fin.lt_last_iff_ne_last.mpr fun h ↦ by
         rw [h, Fin.val_last] at hk; exact lt_irrefl _ hk)]
       exact hepl k hk
-    · have hkm : k = Fin.last p.length := Fin.ext (by have := k.2; simp at hk ⊢; lia)
+    · have hkm : k = Fin.last p.length := Fin.ext (by have := k.isLt; simp at hk ⊢; lia)
       rw [hkm, Fin.last_add_one, Fin.val_last, Fin.val_zero, p.getVert_length, p.getVert_zero]
       exact ⟨M.edgePerm d₀, M.edge_edgePerm d₀, rfl, by rw [M.edgePerm_edgePerm]⟩
   · rintro _ ⟨k, rfl⟩

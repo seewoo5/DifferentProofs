@@ -1,5 +1,14 @@
-import VersoBlueprint.Commands.Graph
+import VersoBlueprint.RenderModel
 import DifferentProofsBlueprint.ProofColor
+
+/-!
+# Proof colors in the dependency graph
+
+A node declared with `proofColor := "#rrggbb"` is drawn in that color once its proof is complete
+and sorry-free. VersoBlueprint draws every `blueprint_graph` from the project graph captured in
+its render model (`blueprint_render_model%`), so the colors are applied to that model, in
+`DifferentProofsBlueprintMain.lean`.
+-/
 
 namespace DifferentProofsBlueprint.Commands.Graph
 
@@ -39,64 +48,34 @@ private def withTooltip (node : Informal.Graph.NodeData) (message : String) :
     | none => message
   { node with visual := { node.visual with tooltip? } }
 
-private def applyProofColors (env : Environment) (graphModel : Informal.Graph.GraphModel) :
-    Informal.Graph.GraphModel :=
-  let colors := DifferentProofsBlueprint.ProofColor.all env
-  {
-    graphModel with
-      nodes := graphModel.nodes.map fun node =>
-        match colors.get? node.label with
-        | none => node
-        | some color =>
-            match node.proofStatus with
-            | .formalizedWithAncestors =>
-                withTooltip
-                  {
-                    node with
-                      visual := {
-                        node.visual with
-                          fillcolor := color
-                          fontcolor := fontColorForFill color
-                      }
-                  }
-                  s!"Proof-complete custom color: {color}"
-            | _ =>
-                withTooltip node s!"Custom color {color} pending a complete, sorry-free proof"
-  }
+private def recolorNode (colors : Lean.NameMap String) (node : Informal.Graph.NodeData) :
+    Informal.Graph.NodeData :=
+  match colors.get? node.label with
+  | none => node
+  | some color =>
+      match node.proofStatus with
+      | .formalizedWithAncestors =>
+          withTooltip
+            {
+              node with
+                visual := {
+                  node.visual with
+                    fillcolor := color
+                    fontcolor := fontColorForFill color
+                }
+            }
+            s!"Proof-complete custom color: {color}"
+      | _ =>
+          withTooltip node s!"Custom color {color} pending a complete, sorry-free proof"
 
-open Verso Doc Elab Syntax PartElabM in
-private def mkGraphPart (stx : Syntax) (endPos : String.Pos.Raw)
-    (options : Informal.Graph.GraphOptions)
-    (previewMode : Informal.HoverRender.PreviewMode := .pinned)
-    (previewPlacement : Informal.HoverRender.PreviewPlacement := .docked) :
-    PartElabM FinishedPart := do
-  let titlePreview := "Dependency Graph"
-  let titleInlines ← `(inline | "Dependency Graph")
-  let expandedTitle ← #[titleInlines].mapM (elabInline ·)
-  let metadata : Option (TSyntax `term) := some (← `(term| { number := false }))
-  -- The project graph, built exactly as `blueprint_render_model%` builds it, but recolored here
-  -- and handed to the block as a custom model.
-  let state := Informal.Environment.informalExt.getState (← getEnv)
-  let graphModel := Informal.Graph.buildModel state (state.data.toArray.map (·.1))
-    (groupTitles := state.groups.toArray)
-  let graphModel := applyProofColors (← getEnv) graphModel
-  let graphData : Informal.Commands.GraphBlockData := {
-    graphModel := some graphModel, options, previewMode, previewPlacement
-  }
-  let block ← Informal.Commands.serializedBlockTerm `Informal.Commands.Block.graph graphData
-  pure <| FinishedPart.mk stx stx expandedTitle titlePreview metadata #[block] #[] endPos
+/-- Recolor the project graph of a render model with the given proof colors. -/
+def applyProofColors (colors : Array (Name × String)) (model : Informal.RenderModel) :
+    Informal.RenderModel :=
+  let colors : Lean.NameMap String := colors.foldl (fun m (label, color) => m.insert label color) {}
+  { model with graph := { model.graph with nodes := model.graph.nodes.map (recolorNode colors) } }
 
-open Verso Doc Elab Syntax PartElabM in
-@[part_command Lean.Doc.Syntax.command]
-public meta def depGraphWithProofColors : PartCommand
-  | stx@`(block|command{blueprint_graph $args*}) => do
-    let cfg ← Verso.ArgParse.parseThe Informal.Commands.BlueprintGraphConfig (← parseArgs args)
-    let options ← Informal.Commands.parseGraphOptions cfg
-    let previewMode ← Informal.Commands.parseGraphPreviewMode cfg
-    let previewPlacement ← Informal.Commands.parseGraphPreviewPlacement cfg
-    let endPos := stx.getTailPos?.get!
-    closePartsUntil 1 endPos
-    addPart (← mkGraphPart stx endPos options previewMode previewPlacement)
-  | _ => (Lean.Elab.throwUnsupportedSyntax : PartElabM Unit)
+/-- The proof colors registered by the imported chapters. -/
+elab "proof_colors%" : term => do
+  return toExpr (DifferentProofsBlueprint.ProofColor.all (← getEnv)).toArray
 
 end DifferentProofsBlueprint.Commands.Graph

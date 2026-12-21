@@ -26,7 +26,11 @@ mathlib is proved here:
 * `ZMod.intCast_eq_intCast_iff` reaches `Classical.choice`, so the file works with divisibility in
   `ℤ` instead of in `ZMod p`.
 
-For the same reason the file avoids `lia` and `omega`.
+For the same reason the file avoids `lia` and `omega`, and does strong induction with
+`Nat.strongRec`. Lean compiles its recursion with `WellFounded.Nat.fix`, which is `Nat.rec` on a
+fuel bound and uses no axioms. From Lean v4.37 the general `WellFounded.fix` uses
+`Classical.choice` ([lean4#14892](https://github.com/leanprover/lean4/pull/14892)), and
+`Nat.strong_induction_on` is built on it.
 -/
 
 @[expose] public section
@@ -37,7 +41,7 @@ namespace FermatLittleTheorem.Constructive
 `p ∣ c * (p % k)`, because `p = k * (p / k) + p % k`. -/
 theorem dvd_of_dvd_mul {p : ℕ} (hp : p.Prime) {c : ℕ} (k : ℕ) (h0 : 0 < k) (hk : k < p)
     (hd : p ∣ c * k) : p ∣ c := by
-  induction k using Nat.strong_induction_on with
+  induction k using Nat.strongRec with
   | _ k ih =>
     rcases Nat.eq_zero_or_pos (p % k) with hr | hr
     · rcases hp.eq_one_or_self_of_dvd k (Nat.dvd_of_mod_eq_zero hr) with rfl | rfl

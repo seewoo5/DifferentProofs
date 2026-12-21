@@ -4,6 +4,6 @@
   "theorem_names": [
     "IrrationalSqrtTwoNat_Constructive"
   ],
-  "permitted_axioms": ["propext", "Quot.sound"],
+  "permitted_axioms": ["propext"],
   "enable_nanoda": false
 }

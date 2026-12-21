@@ -117,8 +117,8 @@ lemma segStep_of_memTop (hp : MemTop (T i) p) (hq : MemTop (T i) q) : SegStep T 
 variable (T) in
 /-- Points of horizontal edges, related when they lie on one segment. -/
 def segSetoid : Setoid {p : ℝ × ℝ // OnEdge T p} where
-  r p q := SegStep T p.1 q.1
-  iseqv := ⟨fun p ↦ .refl p.2, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+  r p q := SegStep T p.val q.val
+  iseqv := ⟨fun p ↦ .refl p.property, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
 
 variable (T) in
 /-- A **horizontal segment** of the tiling, a maximal horizontal stretch of tile edges, recorded
@@ -133,10 +133,10 @@ lemma Seg.mk_eq_mk {hp : OnEdge T p} {hq : OnEdge T q} :
   Quotient.eq (r := segSetoid T)
 
 lemma Seg.exists_mk (s : Seg T) : ∃ p hp, Seg.mk p hp = s :=
-  Quotient.inductionOn s fun p ↦ ⟨p.1, p.2, rfl⟩
+  Quotient.inductionOn s fun p ↦ ⟨p.val, p.property, rfl⟩
 
 /-- The height of a segment. -/
-def Seg.y : Seg T → ℝ := Quotient.lift (fun p ↦ p.1.2) fun _ _ h ↦ h.1
+def Seg.y : Seg T → ℝ := Quotient.lift (fun p ↦ p.val.2) fun _ _ h ↦ h.1
 
 @[simp] lemma Seg.y_mk (hp : OnEdge T p) : (Seg.mk p hp).y = p.2 := rfl
 

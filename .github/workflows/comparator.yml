@@ -1,5 +1,11 @@
 name: Comparator
 
+# Checks every headline theorem with `lake comparator`, part of Lean since v4.35.0. It replaces
+# leanprover/comparator and lean4export, now deprecated: the exporter and the kernels come with the
+# project's toolchain. Each `comparator/<Topic>.json` names the theorems of one topic, the
+# challenge module whose statements they must prove and the permitted axioms. The sandbox,
+# `bubblewrap`, needs Linux.
+
 on:
   pull_request:
   workflow_dispatch:
@@ -10,52 +16,27 @@ jobs:
     timeout-minutes: 90
 
     steps:
-      - name: Check out the project
-        uses: actions/checkout@v5
-        with:
-          path: project
+      - uses: actions/checkout@v5
 
-      # Comparator's toolchain must match this project's, because the two share
-      # a Lean installation and `lean4export` has to read the project's oleans.
-      # This is Comparator's v4.35.0 tag; bump it together with `lean-toolchain`.
-      - name: Check out Comparator
-        uses: actions/checkout@v5
-        with:
-          repository: leanprover/comparator
-          ref: e3dcf3083fc53d44b27a4431fabf7d43181583f5
-          path: comparator
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          # Ubuntu 24.04 restricts the unprivileged user namespaces that bwrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
-      - name: Check out landrun
-        uses: actions/checkout@v5
-        with:
-          repository: Zouuup/landrun
-          ref: v0.1.17
-          path: landrun
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-
-      - name: Build landrun
-        working-directory: landrun
-        run: go build -o landrun cmd/landrun/main.go
-
-      # Installs elan and warms the Mathlib cache, so the sandboxed `lake build`
-      # calls Comparator makes are cheap.
-      - name: Build the project
-        uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: project
-
-      - name: Build Comparator and lean4export
-        working-directory: comparator
-        run: lake build lean4export comparator
+      # Only Mathlib's cache: the project itself is built by the comparator, inside the sandbox.
+      # The first topic builds it; the later ones reuse that build.
+      - name: Get the Mathlib cache
+        run: lake exe cache get
 
       - name: Compare every topic against its challenge
-        working-directory: project
-        env:
-          COMPARATOR_LANDRUN: ${{ github.workspace }}/landrun/landrun
-          COMPARATOR_LEAN4EXPORT: ${{ github.workspace }}/comparator/.lake/packages/lean4export/.lake/build/bin/lean4export
         run: |
           failed=()
           echo '| Topic | Result |' >> "$GITHUB_STEP_SUMMARY"
@@ -63,7 +44,7 @@ jobs:
           for config in comparator/*.json; do
             topic="$(basename "$config" .json)"
             echo "::group::$topic"
-            if lake env "$GITHUB_WORKSPACE/comparator/.lake/build/bin/comparator" "$config"; then
+            if lake comparator --config "$config"; then
               echo "| $topic | ✅ verified |" >> "$GITHUB_STEP_SUMMARY"
             else
               failed+=("$topic")

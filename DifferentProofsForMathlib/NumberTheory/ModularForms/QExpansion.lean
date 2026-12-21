@@ -73,12 +73,11 @@ theorem analyticAt_cuspFunction_zero_of_hasSum_qExpansion (hh : 0 < h)
     (mdifferentiable_of_hasSum_qExpansion hh hf) (isBoundedAtImInfty_of_hasSum_qExpansion hh hf)
 
 /-- The coefficients of a convergent `q`-series on `ℍ` are the `q`-expansion coefficients of its
-sum. This is `UpperHalfPlane.qExpansion_coeff_unique` for functions that need not be bundled,
-applied through the identity `FunLike` structure on `ℍ → ℂ`. -/
+sum. This is `UpperHalfPlane.qExpansion_coeff_unique` without the analyticity hypothesis, which
+follows from the convergence. -/
 theorem qExpansion_coeff_eq_of_hasSum (hh : 0 < h)
     (hf : ∀ τ : ℍ, HasSum (fun m ↦ c m • 𝕢 h τ ^ m) (f τ)) (m : ℕ) :
     (qExpansion h f).coeff m = c m :=
-  letI : FunLike (ℍ → ℂ) ℍ ℂ := ⟨id, injective_id⟩
-  (qExpansion_coeff_unique f hh (analyticAt_cuspFunction_zero_of_hasSum_qExpansion hh hf) hf m).symm
+  (qExpansion_coeff_unique hh (analyticAt_cuspFunction_zero_of_hasSum_qExpansion hh hf) hf m).symm
 
 end UpperHalfPlane

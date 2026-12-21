@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import DifferentProofsForMathlib.Algebra.Order.Floor.Ring
 public import DifferentProofsForMathlib.Analysis.Complex.Periodic
@@ -17,4 +17,3 @@ public import DifferentProofsForMathlib.MeasureTheory.Measure.Typeclasses.NoAtom
 public import DifferentProofsForMathlib.NumberTheory.CongruentNumber
 public import DifferentProofsForMathlib.NumberTheory.ModularForms.Derivative
 public import DifferentProofsForMathlib.NumberTheory.ModularForms.QExpansion
-public import DifferentProofsForMathlib.RingTheory.RootsOfUnity.Complex

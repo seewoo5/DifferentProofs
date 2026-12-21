@@ -35,7 +35,8 @@ This project contains formalizations of different proofs of the same mathematica
 - [Using Fermat's last theorem for n = 3](DifferentProofs/IrrationalSqrtTwo/FermatLastTheorem.lean)
 - [Using Fermat's theorem that 1 is not a congruent number](DifferentProofs/IrrationalSqrtTwo/CongruentNumber.lean)
 - [Using an explicit lower bound, constructively](DifferentProofs/IrrationalSqrtTwo/Constructive.lean)
-  (the bound and the natural-number form avoid `Classical.choice`; the statement about `ℝ` cannot)
+  (the bound, over an ordered commutative ring, and the natural-number form avoid
+  `Classical.choice`; the statement about `ℝ` cannot)
 
 ### Fermat's theorem on sums of two squares
 
@@ -97,8 +98,8 @@ $\mathrm{PSL}(2, \mathbb{Z}) \cong C_2 * C_3$:
 ## Verifying that the proofs prove the same thing
 
 Because the point of the project is that these proofs establish *the same*
-result, CI runs [Comparator](https://github.com/leanprover/comparator) over
-every headline theorem. For each one it re-checks, without trusting the proof
+result, CI runs `lake comparator`, which comes with Lean, over every headline
+theorem. For each one it re-checks, without trusting the proof
 file, that the proof establishes exactly the statement recorded in
 [`DifferentProofsChallenge/`](DifferentProofsChallenge), that it uses no axioms
 beyond `propext`, `Quot.sound`, and `Classical.choice`, and that the proof term
@@ -112,32 +113,19 @@ definitions behind it can be read in one file. The definitions are copied from
 `DifferentProofs/<Topic>/Defs.lean`, and Comparator checks that the proofs use
 identical ones.
 
-Running it locally is optional — CI runs it on every pull request. Check
-Comparator out *outside* this repository, since the directory name `comparator`
-is taken here by the configs. It has to be built against the same Lean version
-as this project, because the two share a Lean installation and `lean4export`
-reads the project's `.olean` files; the commit below is Comparator's v4.35.0 tag,
-and should be bumped together with `lean-toolchain`.
+Running it locally is optional — CI runs it on every pull request. From the
+root of this project, one topic at a time:
 
 ```sh
-git clone https://github.com/leanprover/comparator ../comparator-tool
-git -C ../comparator-tool checkout e3dcf3083fc53d44b27a4431fabf7d43181583f5
-lake -d ../comparator-tool build lean4export comparator
+lake comparator --config comparator/IrrationalSqrtTwo.json
 ```
 
-Then, from the root of this project, run one topic at a time:
-
-```sh
-TOOL=$(realpath ../comparator-tool)
-COMPARATOR_LANDRUN=$TOOL/scripts/fake-landrun.sh \
-COMPARATOR_LEAN4EXPORT=$TOOL/.lake/packages/lean4export/.lake/build/bin/lean4export \
-  lake env "$TOOL/.lake/build/bin/comparator" comparator/IrrationalSqrtTwo.json
-```
-
-`fake-landrun.sh` is the shim Comparator ships for development, which runs the
-builds unsandboxed. On Linux, build [landrun](https://github.com/Zouuup/landrun)
-instead and point `COMPARATOR_LANDRUN` at it. Each topic takes roughly half a
-minute to a few minutes once the project is built.
+`lake help comparator` lists the options. The builds run in a
+[bubblewrap](https://github.com/containers/bubblewrap) sandbox, which exists only
+on Linux. Elsewhere, such as on macOS, add `--inadvisably-no-sandbox` to run the
+same check unsandboxed. Comparator trusts a run only from a fresh checkout, with
+no `.lake` directory. Each topic takes roughly half a minute to a few minutes
+once the project is built.
 
 ## Building and serving the blueprint locally
 

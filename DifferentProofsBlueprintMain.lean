@@ -10,3 +10,5 @@ def main (args : List String) : IO UInt32 :=
     (%doc DifferentProofsBlueprint.Blueprint)
     args
     (extensionImpls := by exact extension_impls%)
+    (model := DifferentProofsBlueprint.Commands.Graph.applyProofColors proof_colors%
+      blueprint_render_model%)

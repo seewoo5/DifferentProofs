@@ -840,7 +840,7 @@ private theorem step_of_reducible_right {n : ℕ} (ih : ∀ m, m < n → IH m)
     linarith
   have hlt := Fintype.card_subtype_lt (p := fun i ↦ (T' i).Nondegenerate) hdeg
   refine ih _ (hlt.trans_le hcard) _ R _ le_rfl (isTiling_push hT hw0 hR)
-    fun i ↦ hasIntegerSide_push (hw := hw0.le) hT hsides hred hwm i.1
+    fun i ↦ hasIntegerSide_push (hw := hw0.le) hT hsides hred hwm i.val
 
 /-- **A reducible V-link loses a tile.** The right-handed case is `step_of_reducible_right`, and
 the left-handed case is its image under the reflection in the vertical axis. -/
