@@ -14,7 +14,8 @@
     "InfinitudeOfPrimes_from_three_four",
     "InfinitudeOfPrimes_Zeta",
     "InfinitudeOfPrimes_Erdos",
-    "InfinitudeOfPrimes_Mersenne"
+    "InfinitudeOfPrimes_Mersenne",
+    "InfinitudeOfPrimes_Kolmogorov"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": false

@@ -26,6 +26,7 @@ This project contains formalizations of different proofs of the same mathematica
 - [Using the irrationality of π² and the Euler product for ζ(2)](DifferentProofs/InfinitudeOfPrimes/Zeta.lean)
 - [Erdős' proof](DifferentProofs/InfinitudeOfPrimes/Erdos.lean)
 - [Using Mersenne numbers](DifferentProofs/InfinitudeOfPrimes/Mersenne.lean)
+- [Using Kolmogorov complexity](DifferentProofs/InfinitudeOfPrimes/Kolmogorov.lean)
 
 ### Irrationality of √2
 

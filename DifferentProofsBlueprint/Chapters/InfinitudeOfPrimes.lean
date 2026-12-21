@@ -10,6 +10,7 @@ import DifferentProofs.InfinitudeOfPrimes.Erdos
 import DifferentProofs.InfinitudeOfPrimes.Euclid
 import DifferentProofs.InfinitudeOfPrimes.Euler
 import DifferentProofs.InfinitudeOfPrimes.Goldbach
+import DifferentProofs.InfinitudeOfPrimes.Kolmogorov
 import DifferentProofs.InfinitudeOfPrimes.Mersenne
 import DifferentProofs.InfinitudeOfPrimes.Saidak
 import DifferentProofs.InfinitudeOfPrimes.Wunderlich
@@ -375,7 +376,7 @@ rational numbers, hence as a rational number. But $`\zeta(2) = \pi^2/6` and $`\p
 irrational {uses "thm:irrational-pi-sq"}[], a contradiction.
 :::
 
-The eighth proof is by Erdős, who counts the integers up to $`n` by writing each of them as a
+The ninth proof is by Erdős, who counts the integers up to $`n` by writing each of them as a
 square times a squarefree number.
 
 :::lemma_ "lem:erdos-counting-bound" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Erdos.le_two_pow_primeCounting_mul_sqrt")
@@ -410,4 +411,105 @@ There are infinitely many prime numbers.
 The lower bound $`\pi(n) \ge \log_2(n) / 2` {uses "lem:erdos-log-bound"}[] is unbounded in $`n`.
 If there were only $`k` primes, then $`\pi(n) \le k` for every $`n`, and $`n = 4^k + 1` would
 contradict $`n \le 4^{\pi(n)}`.
+:::
+
+The tenth proof, an argument of Chaitin presented in Topic 9 of Schöning and Pruim's Gems of
+Theoretical Computer Science, uses Kolmogorov complexity: if there were only finitely many primes,
+every number would have a description much shorter than its length.
+
+:::definition "def:kolmogorov-complexity" (parent := "grp:inf-primes") (lean := "KolmogorovComplexity.complexity")
+For a partial function $`D` from bit strings to a set $`X`, the Kolmogorov complexity $`K_D(x)` of
+$`x \in X` is the length of a shortest bit string $`p` with $`D(p) = x`, and $`\infty` if there is
+none.
+:::
+
+:::lemma_ "lem:kolmogorov-incompressible" (parent := "grp:inf-primes") (lean := "KolmogorovComplexity.exists_le_complexity")
+For every partial function $`D` from bit strings to natural numbers and every $`L`, some $`n` with
+$`2^L \le n < 2^{L+1}` has $`K_D(n) \ge L` {uses "def:kolmogorov-complexity"}[].
+:::
+
+:::proof "lem:kolmogorov-incompressible"
+There are only $`2^L - 1` bit strings of length less than $`L`, so $`D` sends them to at most
+$`2^L - 1` numbers, while the interval contains $`2^L` numbers.
+:::
+
+:::definition "def:kolmogorov-universal" (parent := "grp:inf-primes") (lean := "KolmogorovComplexity.universal")
+The universal decompressor $`U` reads a program $`1^e 0 q` by running the $`e`-th partial
+recursive function, in a fixed enumeration, on the number that $`q` represents in bijective base
+$`2`.
+:::
+
+:::lemma_ "lem:kolmogorov-universal-partrec" (parent := "grp:inf-primes") (lean := "KolmogorovComplexity.partrec_universal")
+The universal decompressor {uses "def:kolmogorov-universal"}[] is partial recursive.
+:::
+
+:::proof "lem:kolmogorov-universal-partrec"
+Splitting a program at its first $`0` and decoding both parts is primitive recursive, and running
+the $`e`-th partial recursive function on an input is partial recursive in $`e` and the input.
+:::
+
+:::lemma_ "lem:kolmogorov-invariance" (parent := "grp:inf-primes") (lean := "Computable.exists_complexity_universal_le")
+For every computable function $`f` to the natural numbers, there is a constant $`c` with
+$`K_U(f(a)) \le \lfloor \log_2(\#a + 1) \rfloor + c` for all $`a`, where $`\#a` is the natural
+number that codes $`a` {uses "def:kolmogorov-complexity"}[].
+:::
+
+:::proof "lem:kolmogorov-invariance"
+Let $`e` be an index of $`f`, read as a function of $`\#a`. The program $`1^e 0 q`, where $`q`
+represents $`\#a` in bijective base $`2`, has length $`e + 1 + \lfloor \log_2(\#a + 1) \rfloor`,
+and $`U` sends it to $`f(a)` {uses "def:kolmogorov-universal"}[].
+:::
+
+:::definition "def:kolmogorov-unfactor" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.unfactor")
+For a list of primes $`p_1, \dots, p_k`, the function $`\mathrm{unfactor}` sends a list of
+exponents $`n_1, \dots, n_k` to $`p_1^{n_1} \cdots p_k^{n_k}`.
+:::
+
+:::lemma_ "lem:kolmogorov-unfactor-primrec" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.primrec_unfactor")
+The function {uses "def:kolmogorov-unfactor"}[] is primitive recursive.
+:::
+
+:::proof "lem:kolmogorov-unfactor-primrec"
+It is a fold over the list of exponents, whose step multiplies the product so far by the next prime
+to the next exponent.
+:::
+
+:::lemma_ "lem:kolmogorov-unfactor-map" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.unfactor_map")
+For every function $`f`, the function {uses "def:kolmogorov-unfactor"}[] sends the exponents
+$`f(p_1), \dots, f(p_k)` to $`p_1^{f(p_1)} \cdots p_k^{f(p_k)}`.
+:::
+
+:::proof "lem:kolmogorov-unfactor-map"
+Induction on the list of primes.
+:::
+
+:::lemma_ "lem:kolmogorov-encode-bound" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes.Kolmogorov.encode_add_two_le")
+If $`B \ge 2` and $`n_1, \dots, n_k \le B - 2`, then the code of the list $`[n_1, \dots, n_k]` is at
+most $`B^{2^k} - 2`.
+:::
+
+:::proof "lem:kolmogorov-encode-bound"
+The code of the list with head $`n` and tail $`l` is $`\langle n, \#l \rangle + 1`, where the pairing
+function satisfies $`\langle a, b \rangle < (\max(a, b) + 1)^2`. We induct on $`k`: with
+$`X = B^{2^k}`, if $`n \le B - 2 \le X - 2` and $`\#l \le X - 2`, then the code is at most
+$`(X - 1)^2 \le X^2 - 2`.
+:::
+
+:::theorem "thm:inf-primes-kolmogorov" (parent := "grp:inf-primes") (lean := "InfinitudeOfPrimes_Kolmogorov") (proofColor := "#fed7aa")
+There are infinitely many prime numbers.
+:::
+
+:::proof "thm:inf-primes-kolmogorov"
+Suppose that $`p_1, \dots, p_k` are all the primes. Rebuilding a number from its exponents is
+computable {uses "lem:kolmogorov-unfactor-primrec"}[], so there is a constant $`c` with
+$`K_U(\mathrm{unfactor}(l)) \le \lfloor \log_2(\#l + 1) \rfloor + c` for every list $`l` of exponents
+{uses "lem:kolmogorov-invariance"}[]. Let $`j = 2k + c + 2`. Then
+$`2^j = 2^k \cdot 2^{k + c + 2} \ge 2^k \cdot 2(k + c + 2) = j 2^k + (c + 2) 2^k`, so
+$`L = j 2^k + c` satisfies $`L + 2 \le 2^j`. Take $`n` with $`2^L \le n < 2^{L+1}` and
+$`K_U(n) \ge L` {uses "lem:kolmogorov-incompressible"}[]. By unique factorization,
+$`n = \mathrm{unfactor}(l)` for the list $`l` of the exponents $`n_i` of $`p_i` in $`n`
+{uses "lem:kolmogorov-unfactor-map"}[]. Each exponent satisfies
+$`2^{n_i} \le p_i^{n_i} \le n < 2^{L+1}`, so $`n_i \le L \le 2^j - 2`, and therefore
+$`\#l + 2 \le 2^{j 2^k}` {uses "lem:kolmogorov-encode-bound"}[]. Then
+$`\lfloor \log_2(\#l + 1) \rfloor < j 2^k`, so $`K_U(n) < j 2^k + c = L`, a contradiction.
 :::
