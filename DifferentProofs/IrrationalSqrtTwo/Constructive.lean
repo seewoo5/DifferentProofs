@@ -55,14 +55,14 @@ done by hand, by `% 2` and `Nat.exists_eq_add_of_lt`.
   in the question compares it to the real number `3 - √2`, a comparison that a constructive proof
   cannot decide in general; the current revision assumes `1 < a / b < 3 / 2`. We split on
   `2 * a ≤ 3 * b`, which is a question about natural numbers, as the lower bound on `a / b` is not
-  needed. Since the order on `K` is not assumed to be total or decidable, the absence of
-  `Classical.choice` means that the proof cannot split on elements of `K`.
+  needed. Since the order on `R` is not assumed to be total or decidable, the absence of
+  `Classical.choice` means that the proof cannot split on elements of `R`.
 * The source calls the case `3 / 2 < a / b` trivial. Here it is `3 * b + 1 ≤ 2 * a` and `2 * s < 3`,
   which together give `1 / (3 * b ^ 2) < a / b - s` (`apart_of_mul_eq`).
 * We clear the denominators. The estimate is proved in a commutative ring, for `x` and `c` with
   `x * b = a` and `c * (3 * b ^ 2) = 1` in place of `a / b` and `1 / (3 * b ^ 2)`, and the chain of
   inequalities becomes `lt_of_mul_eq_natCast`. Division by `√2 + a / b`, which the question asks
-  about, becomes the hypothesis `PosMulReflectLT K` applied to the positive element `s + x`.
+  about, becomes the hypothesis `PosMulReflectLT R` applied to the positive element `s + x`.
 * The inequality comes out strict, since `s + x < 3` is. That suits `IsStrictOrderedRing`, whose
   fields multiply `<` but not `≤`.
 -/
@@ -143,79 +143,79 @@ theorem exists_six_mul_eq {a b : ℕ} (hb : 0 < b) (h : 3 * b < 2 * a) :
 
 section Estimate
 
-variable {K : Type*} [CommRing K]
+variable {R : Type*} [CommRing R]
 
 /-- The identity of the source, `(s - x) * (b ^ 2 * (s + x)) = 2 * b ^ 2 - a ^ 2`, for a square root
 `s` of `2` and `x` with `x * b = a`. -/
-theorem sub_mul_eq {s x a b : K} (hs2 : s ^ 2 = 2) (hx : x * b = a) :
+theorem sub_mul_eq {s x a b : R} (hs2 : s ^ 2 = 2) (hx : x * b = a) :
     (s - x) * (b ^ 2 * (s + x)) = 2 * b ^ 2 - a ^ 2 :=
   calc (s - x) * (b ^ 2 * (s + x)) = s ^ 2 * b ^ 2 - (x * b) ^ 2 := by ring
     _ = 2 * b ^ 2 - a ^ 2 := by rw [hs2, hx]
 
-variable [PartialOrder K]
+variable [PartialOrder R]
 
-/-- We can divide by a positive element. This is the only use of `PosMulReflectLT K`, which takes
+/-- We can divide by a positive element. This is the only use of `PosMulReflectLT R`, which takes
 the place of the fact that the inverse of a positive element is positive. -/
-theorem pos_of_mul_pos [PosMulReflectLT K] {y Q : K} (hQ : 0 < Q) (h : 0 < y * Q) : 0 < y :=
+theorem pos_of_mul_pos [PosMulReflectLT R] {y Q : R} (hQ : 0 < Q) (h : 0 < y * Q) : 0 < y :=
   lt_of_mul_lt_mul_left (a := Q) (by rwa [mul_zero, mul_comm]) hQ.le
 
-variable [IsStrictOrderedRing K]
+variable [IsStrictOrderedRing R]
 
 /-- A field of `IsOrderedAddMonoid`. The instance is spelled out because the one Lean finds by
 itself goes through `IsStrictOrderedRing.toIsOrderedRing`, which depends on `Classical.choice`. -/
-theorem add_le_add_const {x y : K} (h : x ≤ y) (z : K) : x + z ≤ y + z :=
-  @IsOrderedAddMonoid.add_le_add_left K _ _ IsOrderedCancelAddMonoid.toIsOrderedAddMonoid x y h z
+theorem add_le_add_const {x y : R} (h : x ≤ y) (z : R) : x + z ≤ y + z :=
+  @IsOrderedAddMonoid.add_le_add_left R _ _ IsOrderedCancelAddMonoid.toIsOrderedAddMonoid x y h z
 
-theorem add_pos_of_nonneg {x y : K} (hx : 0 ≤ x) (hy : 0 < y) : 0 < x + y := by
+theorem add_pos_of_nonneg {x y : R} (hx : 0 ≤ x) (hy : 0 < y) : 0 < x + y := by
   have := add_le_add_const hx y
   rw [zero_add] at this
   exact lt_of_lt_of_le hy this
 
-theorem lt_of_sub_pos {x y : K} (h : 0 < y - x) : x < y := by
+theorem lt_of_sub_pos {x y : R} (h : 0 < y - x) : x < y := by
   refine lt_of_le_not_ge ?_ fun hyx => h.not_ge ?_
   · have := add_le_add_const h.le x
     rwa [zero_add, sub_add_cancel] at this
   · have := add_le_add_const hyx (-x)
     rwa [← sub_eq_add_neg, add_neg_cancel] at this
 
-theorem zero_lt_one : (0 : K) < 1 :=
+theorem zero_lt_one : (0 : R) < 1 :=
   -- Lean would otherwise find this through `CharZero`, which depends on `Classical.choice`
-  have : NeZero (1 : K) := @NeZero.one K _ IsStrictOrderedRing.toNontrivial
+  have : NeZero (1 : R) := @NeZero.one R _ IsStrictOrderedRing.toNontrivial
   lt_of_le_of_ne zero_le_one zero_ne_one
 
-theorem natCast_nonneg (n : ℕ) : (0 : K) ≤ n := by
+theorem natCast_nonneg (n : ℕ) : (0 : R) ≤ n := by
   induction n with
   | zero => rw [Nat.cast_zero]
   | succ n ih =>
     rw [Nat.cast_succ]
     exact (add_pos_of_nonneg ih zero_lt_one).le
 
-theorem natCast_pos {n : ℕ} (hn : 0 < n) : (0 : K) < n := by
+theorem natCast_pos {n : ℕ} (hn : 0 < n) : (0 : R) < n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (Nat.ne_of_gt hn)
   rw [Nat.cast_succ]
   exact add_pos_of_nonneg (natCast_nonneg m) zero_lt_one
 
-theorem two_pos : (0 : K) < 2 := by
-  have := natCast_pos (K := K) (n := 2) (by decide)
+theorem two_pos : (0 : R) < 2 := by
+  have := natCast_pos (R := R) (n := 2) (by decide)
   rwa [Nat.cast_ofNat] at this
 
-theorem three_pos : (0 : K) < 3 := by
-  have := natCast_pos (K := K) (n := 3) (by decide)
+theorem three_pos : (0 : R) < 3 := by
+  have := natCast_pos (R := R) (n := 3) (by decide)
   rwa [Nat.cast_ofNat] at this
 
-variable [PosMulReflectLT K]
+variable [PosMulReflectLT R]
 
 /-- The chain of inequalities of the source, with the denominators cleared. If `P = s + a / b` and
 `y = n / (b ^ 2 * P)` for a positive integer `n`, and `0 < P < 3`, then
 `y ≥ 1 / (b ^ 2 * P) ≥ 1 / (3 * b ^ 2)`. Indeed, for `c = 1 / (3 * b ^ 2)` we have
 `(y - c) * (3 * b ^ 2 * P) = 3 * n - P > 0`. -/
-theorem lt_of_mul_eq_natCast {y P c b : K} {n : ℕ} (hb : 0 < b) (hP : 0 < P) (hP3 : 0 < 3 - P)
+theorem lt_of_mul_eq_natCast {y P c b : R} {n : ℕ} (hb : 0 < b) (hP : 0 < P) (hP3 : 0 < 3 - P)
     (hc : c * (3 * b ^ 2) = 1) (hn : 0 < n) (h : y * (b ^ 2 * P) = n) : c < y := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (Nat.ne_of_gt hn)
   refine lt_of_sub_pos (pos_of_mul_pos (mul_pos (mul_pos three_pos (pow_pos hb 2)) hP) ?_)
-  have key : (y - c) * (3 * b ^ 2 * P) = ((3 * m : ℕ) : K) + (3 - P) :=
+  have key : (y - c) * (3 * b ^ 2 * P) = ((3 * m : ℕ) : R) + (3 - P) :=
     calc (y - c) * (3 * b ^ 2 * P) = 3 * (y * (b ^ 2 * P)) - c * (3 * b ^ 2) * P := by ring
-      _ = ((3 * m : ℕ) : K) + (3 - P) := by
+      _ = ((3 * m : ℕ) : R) + (3 - P) := by
         rw [h, hc]
         push_cast
         ring
@@ -223,18 +223,18 @@ theorem lt_of_mul_eq_natCast {y P c b : K} {n : ℕ} (hb : 0 < b) (hP : 0 < P) (
   exact add_pos_of_nonneg (natCast_nonneg _) hP3
 
 /-- **Quantitative apartness of `√2` from every positive rational, without `Classical.choice`.** Let
-`K` be a partially ordered commutative ring in which we can divide by positive elements, and let `s`
-be a nonnegative square root of `2` in `K`. For positive integers `a` and `b`, let `x` and `c`
+`R` be a partially ordered commutative ring in which we can divide by positive elements, and let `s`
+be a nonnegative square root of `2` in `R`. For positive integers `a` and `b`, let `x` and `c`
 satisfy `x * b = a` and `c * (3 * b ^ 2) = 1`; in a field, they are `a / b` and `1 / (3 * b ^ 2)`.
 Then `x` is at distance more than `c` from `s`, on a side determined by `a` and `b`.
 
-The order on `K` need not be total or decidable, so this is stated as a disjunction rather than with
+The order on `R` need not be total or decidable, so this is stated as a disjunction rather than with
 an absolute value. It is stated without division because every statement about a `Field` depends on
 `Classical.choice`; see `apart_of_sq_eq_two`. -/
-theorem apart_of_mul_eq {s x c : K} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2) (ha : 0 < a)
-    (hb : 0 < b) (hx : x * b = a) (hc : c * (3 * (b : K) ^ 2) = 1) : c < s - x ∨ c < x - s := by
-  have hb' : (0 : K) < b := natCast_pos hb
-  have h3b : (0 : K) < 3 * (b : K) ^ 2 := mul_pos three_pos (pow_pos hb' 2)
+theorem apart_of_mul_eq {s x c : R} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2) (ha : 0 < a)
+    (hb : 0 < b) (hx : x * b = a) (hc : c * (3 * (b : R) ^ 2) = 1) : c < s - x ∨ c < x - s := by
+  have hb' : (0 : R) < b := natCast_pos hb
+  have h3b : (0 : R) < 3 * (b : R) ^ 2 := mul_pos three_pos (pow_pos hb' 2)
   -- `s + x` is positive, which is why we can divide by it
   have hP : 0 < s + x :=
     add_pos_of_nonneg hs (pos_of_mul_pos hb' (by rw [hx]; exact natCast_pos ha))
@@ -243,54 +243,54 @@ theorem apart_of_mul_eq {s x c : K} {a b : ℕ} (hs : 0 ≤ s) (hs2 : s ^ 2 = 2)
     refine pos_of_mul_pos (Q := s + (s + 3))
       (add_pos_of_nonneg hs (add_pos_of_nonneg hs three_pos)) ?_
     have : (3 - 2 * s) * (s + (s + 3)) = 9 - 4 * s ^ 2 := by ring
-    rw [this, hs2, show (9 : K) - 4 * 2 = 1 by ring]
+    rw [this, hs2, show (9 : R) - 4 * 2 = 1 by ring]
     exact zero_lt_one
   rcases Nat.lt_or_ge (3 * b) (2 * a) with h | h
   · -- `3 / 2 < a / b`: the case that the source calls trivial
     obtain ⟨m, hm⟩ := exists_six_mul_eq hb h
     -- `exact_mod_cast` would go through `Nat.cast_inj`, whose `CharZero` depends on the axiom
-    have hm' : 6 * (a : K) * b = 9 * (b : K) ^ 2 + 2 + m := by
-      have := congrArg (Nat.cast (R := K)) hm
+    have hm' : 6 * (a : R) * b = 9 * (b : R) ^ 2 + 2 + m := by
+      have := congrArg (Nat.cast (R := R)) hm
       push_cast at this
       exact this
     refine .inr (lt_of_sub_pos (pos_of_mul_pos (mul_pos two_pos h3b) ?_))
-    have key : (x - s - c) * (2 * (3 * (b : K) ^ 2)) = m + (3 - 2 * s) * (3 * (b : K) ^ 2) :=
-      calc (x - s - c) * (2 * (3 * (b : K) ^ 2))
-          = 6 * (x * b) * b - 6 * s * (b : K) ^ 2 - 2 * (c * (3 * (b : K) ^ 2)) := by ring
-        _ = m + (3 - 2 * s) * (3 * (b : K) ^ 2) := by
+    have key : (x - s - c) * (2 * (3 * (b : R) ^ 2)) = m + (3 - 2 * s) * (3 * (b : R) ^ 2) :=
+      calc (x - s - c) * (2 * (3 * (b : R) ^ 2))
+          = 6 * (x * b) * b - 6 * s * (b : R) ^ 2 - 2 * (c * (3 * (b : R) ^ 2)) := by ring
+        _ = m + (3 - 2 * s) * (3 * (b : R) ^ 2) := by
           rw [hx, hc, hm']
           ring
     rw [key]
     exact add_pos_of_nonneg (natCast_nonneg m) (mul_pos h3s h3b)
   · -- `a / b ≤ 3 / 2`, so that `s + x < 3`
     obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le h
-    have hj' : 3 * (b : K) = 2 * a + j := by
-      have := congrArg (Nat.cast (R := K)) hj
+    have hj' : 3 * (b : R) = 2 * a + j := by
+      have := congrArg (Nat.cast (R := R)) hj
       push_cast at this
       exact this
     have hP3 : 0 < 3 - (s + x) := by
       refine pos_of_mul_pos (mul_pos two_pos hb') ?_
-      have key : (3 - (s + x)) * (2 * (b : K)) = j + (3 - 2 * s) * b :=
-        calc (3 - (s + x)) * (2 * (b : K)) = (3 - 2 * s) * b + (3 * b - 2 * (x * b)) := by ring
+      have key : (3 - (s + x)) * (2 * (b : R)) = j + (3 - 2 * s) * b :=
+        calc (3 - (s + x)) * (2 * (b : R)) = (3 - 2 * s) * b + (3 * b - 2 * (x * b)) := by ring
           _ = j + (3 - 2 * s) * b := by
             rw [hx, hj']
             ring
       rw [key]
       exact add_pos_of_nonneg (natCast_nonneg j) (mul_pos h3s hb')
     rcases exists_sq_eq_add ha hb with ⟨n, hn, h⟩ | ⟨n, hn, h⟩
-    · have h' : 2 * (b : K) ^ 2 = (a : K) ^ 2 + n := by
-        have := congrArg (Nat.cast (R := K)) h
+    · have h' : 2 * (b : R) ^ 2 = (a : R) ^ 2 + n := by
+        have := congrArg (Nat.cast (R := R)) h
         push_cast at this
         exact this
       refine .inl (lt_of_mul_eq_natCast hb' hP hP3 hc hn ?_)
       rw [sub_mul_eq hs2 hx, h']
       ring
-    · have h' : (a : K) ^ 2 = 2 * (b : K) ^ 2 + n := by
-        have := congrArg (Nat.cast (R := K)) h
+    · have h' : (a : R) ^ 2 = 2 * (b : R) ^ 2 + n := by
+        have := congrArg (Nat.cast (R := R)) h
         push_cast at this
         exact this
       refine .inr (lt_of_mul_eq_natCast hb' hP hP3 hc hn ?_)
-      have : (x - s) * ((b : K) ^ 2 * (s + x)) = -((s - x) * ((b : K) ^ 2 * (s + x))) := by ring
+      have : (x - s) * ((b : R) ^ 2 * (s + x)) = -((s - x) * ((b : R) ^ 2 * (s + x))) := by ring
       rw [this, sub_mul_eq hs2 hx, h']
       ring
 

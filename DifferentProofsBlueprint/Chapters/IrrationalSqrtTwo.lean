@@ -159,9 +159,9 @@ Suppose that $`p^2 = 2q^2`. If $`q` is positive, then so is $`p`, and this contr
 :::
 
 :::theorem "thm:sqrt-two-constructive-apart" (parent := "grp:sqrt-two") (lean := "IrrationalSqrtTwo.Constructive.apart_of_mul_eq, IrrationalSqrtTwo.Constructive.apart_of_sq_eq_two")
-Let $`K` be a partially ordered commutative ring in which $`0 < Q` and $`0 < yQ` imply $`0 < y`,
-and let $`s \in K` satisfy $`s \geq 0` and $`s^2 = 2`. Let $`a` and $`b` be positive integers, and
-let $`x, c \in K` satisfy $`xb = a` and $`3b^2 c = 1`. Then $`c < s - x` or $`c < x - s`. In a
+Let $`R` be a partially ordered commutative ring in which $`0 < Q` and $`0 < yQ` imply $`0 < y`,
+and let $`s \in R` satisfy $`s \geq 0` and $`s^2 = 2`. Let $`a` and $`b` be positive integers, and
+let $`x, c \in R` satisfy $`xb = a` and $`3b^2 c = 1`. Then $`c < s - x` or $`c < x - s`. In a
 field this says that $`\frac{1}{3b^2} < s - \frac{a}{b}` or $`\frac{1}{3b^2} < \frac{a}{b} - s`.
 The proof does not use `Classical.choice`. The form in a field does, because from Lean v4.37
 every statement about a field does.
@@ -171,10 +171,10 @@ every statement about a field does.
 Write $`P = s + x`. Since $`xb = a` is positive, so is $`x`, and since $`s` is nonnegative, $`P` is
 positive. Since $`s^2 = 2`, we have $`(s - x) \cdot b^2 P = 2b^2 - a^2`, which is a nonzero integer
 by {uses "lem:sqrt-two-constructive-val"}[]. Also $`2s < 3`, as $`(3 - 2s)(3 + 2s) = 1`. In each
-case below we find $`y`, either $`s - x` or $`x - s`, and a positive $`Q \in K` with
-$`(y - c) Q > 0`, so that $`c < y` by the hypothesis on $`K`. We split on whether $`2a \leq 3b`,
-which is a question about natural numbers. The order on $`K` is not assumed to be total or
-decidable, so the proof cannot compare $`x` with an element of $`K` such as $`3 - s`. If
+case below we find $`y`, either $`s - x` or $`x - s`, and a positive $`Q \in R` with
+$`(y - c) Q > 0`, so that $`c < y` by the hypothesis on $`R`. We split on whether $`2a \leq 3b`,
+which is a question about natural numbers. The order on $`R` is not assumed to be total or
+decidable, so the proof cannot compare $`x` with an element of $`R` such as $`3 - s`. If
 $`2a \leq 3b`, then $`P < 3`, as $`(3 - P) \cdot 2b = (3 - 2s) b + (3b - 2a)`. Let
 $`y = \pm (s - x)`, with the sign of $`2b^2 - a^2`, so that $`y b^2 P = n` for a positive integer
 $`n`. Then $`(y - c) \cdot 3b^2 P = 3n - P > 0`. In a field, this is the chain of inequalities
@@ -193,6 +193,6 @@ $`\sqrt{2}` is irrational.
 :::proof "thm:sqrt-two-constructive"
 This proof establishes the irrationality of $`\sqrt{2}` {uses "def:sqrt-two"}[]
 directly, without the natural-number reduction.
-By {uses "thm:sqrt-two-constructive-apart"}[] with $`K = \mathbb{R}` and $`s = \sqrt{2}`, a positive
+By {uses "thm:sqrt-two-constructive-apart"}[] with $`R = \mathbb{R}` and $`s = \sqrt{2}`, a positive
 rational $`a/b` satisfies $`|\sqrt{2} - a/b| \geq \frac{1}{3b^2} > 0`, so it is not $`\sqrt{2}`.
 :::
