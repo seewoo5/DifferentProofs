@@ -6,14 +6,58 @@ import Mathlib.Tactic.Positivity
 /-!
 # The modular group is a free product by positivity
 
-We adapt the second proof in B. Sury's
+We prove that `PSL(2, ℤ) = SL(2, ℤ) / {±I}` is isomorphic to the free product `C₂ ∗ C₃`,
+adapting the second proof in B. Sury's
 [Free groups - basics](https://www.isibang.ac.in/~sury/aisiit.pdf#page=20)
-(AIS, IIT Bombay, May 2010, pp. 19–20). Sury takes the order-three generator to be the
-image of `S T`. With our choice `C = T S`, the two shears are `C B` and `C⁻¹ B`.
+(AIS, IIT Bombay, May 2010, pp. 19–20).
 
-Complete each letter from the order-three factor to a shear by appending `B`, and cancel
-each letter from the order-two factor by prepending `B`. At a reduced concatenation the
-two inserted factors at the join multiply to one, so only the endpoints matter.
+Let `S = !![0, -1; 1, 0]` and `T = !![1, 1; 0, 1]`. Write `B` and `C` for the images of
+`S` and `T S` in `PSL(2, ℤ)`. Since `S² = (T S)³ = -I`, we have `B² = C³ = 1`. Thus sending
+the generators of `C₂` and `C₃` to `B` and `C` defines a homomorphism `C₂ ∗ C₃ → PSL(2, ℤ)`.
+It is surjective because `S` and `T` generate `SL(2, ℤ)` and their images are `B` and `C B`
+(`lift_toPSL_surjective` in `Basic.lean`).
+
+## Turning a reduced word into a product of shears
+
+For injectivity we must show that every nonempty reduced word has nontrivial image.
+Write its letters as `B`, `C` and `C⁻¹`. Since the factors alternate, each occurrence of
+`C` or `C⁻¹` is followed by `B` unless it is the last letter. This suggests grouping
+the letters into pairs. Sury uses the order-three generator represented by `S T`. With
+our choice `T S`, each pair is represented by a shear in `SL(2, ℤ)`.
+
+* `C B` is represented by `T = !![1, 1; 0, 1]`, since `(T S) S = -T`.
+* `C⁻¹ B` is represented by `(T S)⁻¹ S = !![1, 0; 1, 1]`.
+
+To deal with unpaired letters, prepend `B` if the word starts with `B`, and append `B`
+if it ends with `C` or `C⁻¹`. Prepending cancels the initial `B` and appending completes a pair.
+For example, the word `w = B C B C⁻¹` needs both adjustments, giving
+`B w B = (B B) (C B) (C⁻¹ B) = (C B) (C⁻¹ B)`.
+
+This adjustment respects the induction on nonempty reduced words in `word_positive`.
+When two words are joined, a boundary of the form `C^{±1} | B` inserts two copies of
+`B` if we adjust the two words separately. They cancel by `B² = 1`. At a boundary
+`B | C^{±1}` neither word inserts a letter at the join. In both cases we can multiply
+the representatives obtained by induction to represent the adjusted whole word.
+
+## Why the original word cannot represent the identity
+
+Both shears have nonnegative entries and positive diagonal. These properties persist
+under multiplication, as does a positive entry in either off-diagonal position.
+For example, the upper-right entry of `M N` is `M₀₀ N₀₁ + M₀₁ N₁₁`, which is positive
+if either `N₀₁` or `M₀₁` is positive. Thus even the single letter `B`, which adjusts to
+`I`, gives a positive diagonal. If either endpoint is `C` or `C⁻¹`, we also have at least
+one shear and hence a positive off-diagonal entry (`Positive.mul`).
+
+Now suppose the original word represents the identity. There are two cases (`word_ne_one`).
+
+* If the endpoints come from different factors, we insert zero or two copies of `B`.
+  The adjusted word still represents the identity, so its matrix is `±I`. But one endpoint
+  comes from `C₃`, so a positive off-diagonal entry rules this out.
+* If the endpoints come from the same factor, we insert exactly one `B`. The adjusted
+  word then represents `B`, so its matrix is `±S`, whose diagonal is zero. This contradicts
+  positivity of the diagonal.
+
+Only the empty reduced word can therefore lie in the kernel, proving injectivity.
 -/
 
 @[expose] public section
