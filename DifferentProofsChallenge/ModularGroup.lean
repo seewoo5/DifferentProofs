@@ -22,3 +22,5 @@ def ModularGroupFreeProduct : Prop :=
   Nonempty (PSL(2, ℤ) ≃* Multiplicative (ZMod 2) ∗ Multiplicative (ZMod 3))
 
 theorem ModularGroupFreeProduct_Alperin : ModularGroupFreeProduct := sorry
+
+theorem ModularGroupFreeProduct_Positivity : ModularGroupFreeProduct := sorry

@@ -354,7 +354,7 @@ status:
     Fermat's theorem on sums of two squares (4 proofs), the Basel problem (4 proofs),
     the integer-rectangle tiling theorem of Wagon (all 14 of his proofs), the
     hockey-stick identity (proved two ways), and the isomorphism of the modular group
-    PSL(2, Z) with the free product C_2 * C_3 (1 proof). A Verso blueprint under
+    PSL(2, Z) with the free product C_2 * C_3 (2 proofs). A Verso blueprint under
     `DifferentProofsBlueprint/` records the informal statements, proof sketches, and
     dependency graph; reusable supporting
     lemmas that could be upstreamed live in `DifferentProofsForMathlib/`.
@@ -605,6 +605,11 @@ status:
     # --- The modular group is a free product (statement: `ModularGroupFreeProduct`) ---
     - declaration: "ModularGroupFreeProduct_Alperin"
       file: "DifferentProofs/ModularGroup/Alperin.lean"
+      sorry_count: 0
+      axioms: *standard_axioms
+
+    - declaration: "ModularGroupFreeProduct_Positivity"
+      file: "DifferentProofs/ModularGroup/Positivity.lean"
       sorry_count: 0
       axioms: *standard_axioms
 
@@ -931,7 +936,7 @@ alignment:
       lean: "ModularGroupFreeProduct"
       module: "DifferentProofs.ModularGroup.Defs"
       status: "proved"
-      note: "Proved once, by Alperin's ping-pong argument."
+      note: "Proved two ways, by Alperin's ping-pong argument and by positivity of matrix products."
 
     # Wagon's fourteen proofs, in the paper's order.
     - source: "Wagon, Proof 1 (complex double integral, de Bruijn)"
