@@ -6,6 +6,11 @@ import Mathlib.Tactic.Positivity
 /-!
 # The modular group is a free product by positivity
 
+We adapt the second proof in B. Sury's
+[Free groups - basics](https://www.isibang.ac.in/~sury/aisiit.pdf#page=20)
+(AIS, IIT Bombay, May 2010, pp. 19–20). Sury takes the order-three generator to be the
+image of `S T`. With our choice `C = T S`, the two shears are `C B` and `C⁻¹ B`.
+
 Complete each letter from the order-three factor to a shear by appending `B`, and cancel
 each letter from the order-two factor by prepending `B`. At a reduced concatenation the
 two inserted factors at the join multiply to one, so only the endpoints matter.

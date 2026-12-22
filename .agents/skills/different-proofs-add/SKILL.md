@@ -10,6 +10,7 @@ The repo collects several Lean 4 proofs of the same theorem. Each new proof goes
 ## Five-step recipe
 
 1. **Formalize** the body of the target lemmas/theorem in `<file>.lean`. Replace every `sorry`. Keep the existing header shape (`module`, `public import …`, `@[expose] public section`) unless the new proof needs additional imports.
+   - **Check the proof reference.** Look for a source in the issue, supplied material, or literature. When one exists, verify that it gives this argument and cite it in the Lean module docstring (`/-! … -/`). Include the author, title, a link when available, and the relevant page, section, or theorem. Briefly explain any substantive adaptation.
 2. **Golf** with the project's `lean4:proof-golfer` agent (or `/cleanup` if available). Aim for ~30% reduction; don't sacrifice readability.
 3. **Update README.md and the Verso Blueprint chapter** under `DifferentProofsBlueprint/Chapters/<Theorem>.lean`. README gets a bullet `- [<Name>'s proof](DifferentProofs/<Theorem>/<Name>.lean)`. The chapter gets the appropriate `:::theorem`/`:::lemma_`/`:::proof` blocks with stable labels and `(lean := "...")` links to the formal declarations.
 4. **Update the root module**: `lake exe mk_all --lib DifferentProofs --module` regenerates `DifferentProofs.lean`.
